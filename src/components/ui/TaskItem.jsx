@@ -344,8 +344,8 @@ export default function TaskItem({
                 return (
                   <span
                     key={idx}
-                    title="Next-cycle extra quest (zero penalty if carried forward)"
-                    className="inline-flex items-center -skew-x-12 rounded-[3px] px-2 py-0.5 text-[11px] font-semibold border bg-sky-400/10 text-sky-300 border-sky-400/40"
+                    title="Next cycle · no penalty if carried over"
+                    className="inline-flex items-center -skew-x-12 rounded-[3px] px-2 py-0.5 text-[11px] font-semibold border bg-emerald-500/10 text-emerald-300 border-emerald-500/40"
                   >
                     <span className="skew-x-12">Extra</span>
                   </span>
