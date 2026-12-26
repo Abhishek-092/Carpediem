@@ -14,7 +14,6 @@ import {
   Home,
   Trophy,
   Download,
-  FlaskConical,
   Bell,
   HardDrive,
   Upload,
@@ -43,7 +42,7 @@ const NAV_ITEMS = [
   { href: "/inventory", label: "Inventory", icon: Briefcase },
 ];
 
-export default function TopNav({ onTestXP, onAdvanceDay, onResetDay }) {
+export default function TopNav() {
   const { user, userProfile, setUserProfile, storageMode, reloadLocalData } = useAuth();
   const pathname = usePathname();
 
@@ -179,9 +178,6 @@ export default function TopNav({ onTestXP, onAdvanceDay, onResetDay }) {
       setBackupStatus("Could not reset data.");
     }
   };
-
-  const dayOffset =
-    typeof window !== "undefined" ? Number(localStorage.getItem("system_date_offset_days") || 0) : 0;
 
   return (
     <>
@@ -663,54 +659,6 @@ export default function TopNav({ onTestXP, onAdvanceDay, onResetDay }) {
                     </span>
                     <span className="text-[11px] text-text-muted">Support</span>
                   </Link>
-                </div>
-              )}
-
-              {/* Developer Sandbox tucked safely inside Settings */}
-              {(onTestXP || onAdvanceDay) && matchesSearch("Sandbox testing day xp", "developer test") && (
-                <div className="pt-2">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-text-muted mb-2.5">
-                    <FlaskConical size={13} />
-                    <span>Sandbox controls</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {onTestXP && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => onTestXP(250)}
-                          className="btn-secondary !py-1.5 !text-xs"
-                        >
-                          +250 XP
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onTestXP(-250)}
-                          className="btn-secondary !py-1.5 !text-xs"
-                        >
-                          -250 XP
-                        </button>
-                      </>
-                    )}
-                    {onAdvanceDay && (
-                      <button
-                        type="button"
-                        onClick={() => onAdvanceDay()}
-                        className="btn-secondary !py-1.5 !text-xs col-span-1"
-                      >
-                        Advance +1 day
-                      </button>
-                    )}
-                    {onResetDay && dayOffset > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => onResetDay()}
-                        className="btn-secondary !py-1.5 !text-xs !border-accent/40 !text-accent col-span-1"
-                      >
-                        Reset clock (+{dayOffset}d)
-                      </button>
-                    )}
-                  </div>
                 </div>
               )}
             </div>

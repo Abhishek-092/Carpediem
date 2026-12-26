@@ -1,6 +1,7 @@
-# CarpeDiem
+# CarpeDiem: Seize the Day
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Release-v2.2.0-orange.svg)](https://github.com/Abhishek-092/Carpediem/releases)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-green.svg)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)
 [![Offline First](https://img.shields.io/badge/Storage-Local--First%20%2F%20Offline-blue.svg)](#architecture--future-sync)
 
@@ -50,7 +51,7 @@ CarpeDiem ships a signed, standalone, offline Android APK directly in the reposi
 | Property | Value |
 | :--- | :--- |
 | **Package ID** | `app.carpediem` |
-| **Version** | `1.0.0` (versionCode `2`) |
+| **Version** | `2.2.0` (versionCode `3`) |
 | **APK Size** | `4.81 MB` (`5,039,636` bytes) |
 | **Minimum Android** | Android **7.0** (API `24`) |
 | **Target Android** | Android **15** (API `35`) |

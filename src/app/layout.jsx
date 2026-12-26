@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "CarpeDiem | Local-First Real-Life RPG Planner",
+    default: "CarpeDiem: Seize the Day | Your Life RPG",
     template: "%s | CarpeDiem",
   },
   description:
@@ -45,7 +45,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "CarpeDiem | Local-First Real-Life RPG Planner",
+    title: "CarpeDiem: Seize the Day | Your Life RPG",
     description:
       "Turn daily quests, streaks, and roadmaps into XP, gear, and steady momentum. 100% offline, open-source, and private on web and Android.",
     url: `${SITE_URL}/`,
@@ -61,7 +61,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary",
-    title: "CarpeDiem | Local-First Real-Life RPG Planner",
+    title: "CarpeDiem: Seize the Day | Your Life RPG",
     description:
       "Open-source, local-first real-life RPG planner for daily quests, streaks, and roadmaps. Zero cloud database required.",
     images: ["/icon-512.png"],
@@ -99,7 +99,7 @@ const jsonLd = {
   name: SITE_NAME,
   url: `${SITE_URL}/`,
   downloadUrl: "https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk",
-  softwareVersion: "1.0.0",
+  softwareVersion: "2.2.0",
   applicationCategory: "ProductivityApplication",
   operatingSystem: "Web, Android 7.0+",
   isAccessibleForFree: true,

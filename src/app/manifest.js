@@ -1,8 +1,8 @@
 export default function manifest() {
   return {
-    name: "CarpeDiem",
+    name: "CarpeDiem: Seize the Day",
     short_name: "CarpeDiem",
-    description: "Seize the day. A calm, forgiving real-life RPG planner.",
+    description: "Seize the day. Your calm, forgiving real-life RPG planner.",
     start_url: "/",
     scope: "/",
     display: "standalone",

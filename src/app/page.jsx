@@ -530,29 +530,6 @@ export default function Home() {
     await deleteTasksByFrequency(user.uid, tabName).catch(console.error);
   };
 
-  const handleTestXP = async (amount) => {
-    if (!user || !userProfile) return;
-    const prevXP = userProfile.xp || 0;
-    const nextXP = Math.max(0, prevXP + amount);
-    const prevLvl = getLevelForXP(prevXP);
-    const nextLvl = getLevelForXP(nextXP);
-    setUserProfile((prev) => ({ ...prev, xp: nextXP }));
-    await updateUserSettings(user.uid, { xp: nextXP }).catch(console.error);
-    if (nextLvl > prevLvl) setShowLevelUp(true);
-    if (nextLvl < prevLvl) setShowLevelDown(true);
-  };
-
-  const handleAdvanceDay = () => {
-    const next = Number(localStorage.getItem("system_date_offset_days") || 0) + 1;
-    localStorage.setItem("system_date_offset_days", String(next));
-    fetchData();
-  };
-
-  const handleResetDay = () => {
-    localStorage.removeItem("system_date_offset_days");
-    fetchData();
-  };
-
   if (loading) {
     return (
       <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center gap-3">
@@ -610,11 +587,7 @@ export default function Home() {
 
         {/* Right Main Workspace */}
         <>
-          <TopNav
-            onTestXP={handleTestXP}
-            onAdvanceDay={handleAdvanceDay}
-            onResetDay={handleResetDay}
-          />
+          <TopNav />
 
           {dataLoading ? (
             <div className="flex-1 surface-card flex flex-col items-center justify-center gap-3 text-sm text-text-muted">
