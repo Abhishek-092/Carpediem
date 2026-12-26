@@ -8,7 +8,7 @@ export default function SystemFeedback({ feedbackList, removeFeedback }) {
   if (!feedbackList || feedbackList.length === 0) return null;
 
   return (
-    <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 items-center pointer-events-none px-4 w-full max-w-md">
+    <div className="fixed top-3 sm:top-auto sm:bottom-6 left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 items-center pointer-events-none px-4 w-full max-w-md">
       <AnimatePresence>
         {feedbackList.map((feedback) => (
           <FeedbackPopup key={feedback.id} feedback={feedback} removeFeedback={removeFeedback} />
@@ -76,9 +76,9 @@ function FeedbackPopup({ feedback, removeFeedback }) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
+      exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="pointer-events-auto w-full sm:w-auto min-w-[260px] surface-raised px-4 py-3 flex items-center justify-between gap-3 shadow-xl"
     >
