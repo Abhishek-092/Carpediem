@@ -127,6 +127,14 @@ function openIndexedDB() {
     return Promise.resolve(null);
   }
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 1500);
     try {
       const req = window.indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
@@ -135,25 +143,34 @@ function openIndexedDB() {
           db.createObjectStore(STORE_NAME);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-      req.onblocked = () => resolve(null);
+      req.onsuccess = () => finish(req.result);
+      req.onerror = () => finish(null);
+      req.onblocked = () => finish(null);
     } catch {
-      resolve(null);
+      finish(null);
     }
   });
 }
 
 function readFromIndexedDB(db) {
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 1500);
     try {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const req = store.get(SNAPSHOT_KEY);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => finish(req.result || null);
+      req.onerror = () => finish(null);
+      tx.onabort = () => finish(null);
     } catch {
-      resolve(null);
+      finish(null);
     }
   });
 }
@@ -253,28 +270,29 @@ function persistNow() {
     });
   }
 
-  // Mirror compact JSON string to native Android internal file storage if inside APK
-  const json = JSON.stringify({
-    app: "CarpeDiem",
-    schemaVersion: 1,
-    updatedAt: new Date().toISOString(),
-    data: snapshot,
-  });
+  const isNativeAndroid = typeof window.CarpeDiemNative?.saveState === "function";
 
-  if (typeof window.CarpeDiemNative?.saveState === "function") {
+  if (isNativeAndroid) {
+    // Async background file write in MainActivity.kt (never blocks UI thread)
+    const json = JSON.stringify({
+      app: "CarpeDiem",
+      schemaVersion: 1,
+      updatedAt: new Date().toISOString(),
+      data: snapshot,
+    });
     try {
       const saved = window.CarpeDiemNative.saveState(json);
       if (saved === false) lastPersistError = "Native file save returned false.";
     } catch {
       lastPersistError = "Native file save threw an error.";
     }
-  }
-
-  // Keep localStorage mirror as lightweight backup on web
-  try {
-    window.localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(snapshot));
-  } catch {
-    if (!idbHandle) lastPersistError = "Browser storage quota exceeded or blocked.";
+  } else {
+    // Keep localStorage mirror as lightweight backup on web
+    try {
+      window.localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(snapshot));
+    } catch {
+      if (!idbHandle) lastPersistError = "Browser storage quota exceeded or blocked.";
+    }
   }
 
   return idbPromise;
@@ -286,7 +304,7 @@ function schedulePersist() {
   persistTimer = setTimeout(() => {
     persistTimer = null;
     persistNow();
-  }, 60);
+  }, 150);
 }
 
 // Flush pending writes right away when Android backgrounds or closes the app
