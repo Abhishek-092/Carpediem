@@ -3,7 +3,14 @@
 import { useState, useEffect, useRef } from "react";
 import { X, Check } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { AVAILABLE_TAGS, QUEST_TIERS, TAG_COLORS, TAG_SELECTED_COLORS } from "@/lib/constants";
+import {
+  AVAILABLE_TAGS,
+  EXTRA_TAG,
+  QUEST_TIERS,
+  TAG_COLORS,
+  TAG_SELECTED_COLORS,
+  hasExtraTag,
+} from "@/lib/constants";
 import { getGoldForXp, getPearlsForXp } from "@/lib/db";
 
 export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
@@ -33,8 +40,17 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
   const isDeadline = task.frequency === "deadlines";
 
   const toggleTag = (tag) => {
-    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
+    setSelectedTags((prev) => {
+      if (tag === EXTRA_TAG) {
+        return hasExtraTag(prev)
+          ? prev.filter((t) => t !== EXTRA_TAG && t !== "xtra")
+          : [...prev, EXTRA_TAG];
+      }
+      return prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag];
+    });
   };
+
+  const extraSelected = hasExtraTag(selectedTags);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -129,29 +145,49 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-text-secondary">Area</label>
-                <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-medium text-text-secondary">
+                  Area{selectedTags.length > 0 ? ` (${selectedTags.length} selected)` : ""}
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
                   {allTags.map((tag) => {
                     const active = selectedTags.includes(tag);
                     const key = tag.toLowerCase();
                     const activeCls =
                       TAG_SELECTED_COLORS[key] || "bg-accent text-accent-ink border-accent";
-                    const idleCls =
-                      TAG_COLORS[key] || "text-text-secondary border-line bg-surface-dim";
                     return (
                       <button
                         key={tag}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => toggleTag(tag)}
-                        className={`rounded-md border px-2.5 py-1 text-xs font-medium capitalize transition-colors cursor-pointer ${
-                          active ? activeCls : `${idleCls} hover:border-line-strong`
+                        className={`inline-flex items-center gap-1.5 min-h-[36px] rounded-lg border px-3 py-1.5 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                          active
+                            ? `${activeCls} font-semibold ring-2 ring-white/25 shadow-sm`
+                            : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
                         }`}
                       >
-                        {tag}
+                        {active && <Check size={12} strokeWidth={3} className="shrink-0" />}
+                        <span>{tag}</span>
                       </button>
                     );
                   })}
+
+                  <button
+                    type="button"
+                    aria-pressed={extraSelected}
+                    onClick={() => toggleTag(EXTRA_TAG)}
+                    className={`inline-flex items-center min-h-[36px] px-3.5 py-1.5 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                      extraSelected
+                        ? `${TAG_SELECTED_COLORS.extra} font-semibold ring-2 ring-[#38BDF8]/40 shadow-sm`
+                        : `${TAG_COLORS.extra} opacity-85 hover:opacity-100 font-medium`
+                    }`}
+                  >
+                    <span className="skew-x-12 inline-flex items-center gap-1.5">
+                      {extraSelected && <Check size={12} strokeWidth={3} className="shrink-0" />}
+                      <span>Extra</span>
+                    </span>
+                  </button>
                 </div>
               </div>
             </>
