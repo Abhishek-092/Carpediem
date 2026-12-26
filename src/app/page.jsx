@@ -628,7 +628,6 @@ export default function Home() {
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
         currentFrequency={currentTaskFrequency}
-        defaultKeepActive={userProfile?.autoKeepActiveOnFailure !== false}
         defaultPromoteXtra={!!userProfile?.autoPromoteXtraTasks}
       />
 
