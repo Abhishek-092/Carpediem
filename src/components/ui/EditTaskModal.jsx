@@ -7,8 +7,7 @@ import {
   AVAILABLE_TAGS,
   EXTRA_TAG,
   QUEST_TIERS,
-  TAG_COLORS,
-  TAG_SELECTED_COLORS,
+  TAG_SELECTED_STYLES,
   hasExtraTag,
 } from "@/lib/constants";
 import { getGoldForXp, getPearlsForXp } from "@/lib/db";
@@ -153,17 +152,22 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
                   {allTags.map((tag) => {
                     const active = selectedTags.includes(tag);
                     const key = tag.toLowerCase();
-                    const activeCls =
-                      TAG_SELECTED_COLORS[key] || "bg-accent text-accent-ink border-accent";
+                    const activeStyle =
+                      TAG_SELECTED_STYLES[key] || {
+                        backgroundColor: "#E5A93B",
+                        color: "#171207",
+                        borderColor: "#F6D280",
+                      };
                     return (
                       <button
                         key={tag}
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleTag(tag)}
-                        className={`inline-flex items-center gap-1.5 min-h-[36px] rounded-lg border px-3 py-1.5 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                        style={active ? activeStyle : undefined}
+                        className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-lg border px-2.5 py-1 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
                           active
-                            ? `${activeCls} font-semibold ring-2 ring-white/25 shadow-sm`
+                            ? "font-semibold ring-2 ring-white/25 shadow-sm"
                             : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
                         }`}
                       >
@@ -177,14 +181,15 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
                     type="button"
                     aria-pressed={extraSelected}
                     onClick={() => toggleTag(EXTRA_TAG)}
-                    className={`inline-flex items-center min-h-[36px] px-3.5 py-1.5 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                    style={extraSelected ? TAG_SELECTED_STYLES.extra : undefined}
+                    className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
                       extraSelected
-                        ? `${TAG_SELECTED_COLORS.extra} font-semibold ring-2 ring-[#38BDF8]/40 shadow-sm`
-                        : `${TAG_COLORS.extra} opacity-85 hover:opacity-100 font-medium`
+                        ? "font-semibold ring-2 ring-emerald-400/40 shadow-sm"
+                        : "bg-emerald-500/10 text-emerald-300 border-emerald-500/40 opacity-85 hover:opacity-100 font-medium"
                     }`}
                   >
-                    <span className="skew-x-12 inline-flex items-center gap-1.5">
-                      {extraSelected && <Check size={12} strokeWidth={3} className="shrink-0" />}
+                    <span className="skew-x-12 inline-flex items-center gap-1">
+                      {extraSelected && <Check size={11} strokeWidth={3} className="shrink-0" />}
                       <span>Extra</span>
                     </span>
                   </button>
