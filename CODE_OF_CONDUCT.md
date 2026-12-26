@@ -23,7 +23,7 @@ Examples of unacceptable behavior:
 
 Project maintainers are responsible for clarifying and enforcing standards of acceptable behavior and may remove, edit, or reject comments, commits, issues, or pull requests that violate this Code of Conduct.
 
-To report unacceptable behavior, open a private contact via the repository maintainer's GitHub profile (`@Abhishek-092`).
+To report unacceptable behavior, email **astatyncodes@gmail.com** or contact the repository maintainer (`@Abhishek-092`).
 
 ## Attribution
 

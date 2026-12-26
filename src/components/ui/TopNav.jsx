@@ -19,6 +19,7 @@ import {
   HardDrive,
   Upload,
   Trash2,
+  Bug,
 } from "lucide-react";
 import {
   getNotificationSupport,
@@ -645,6 +646,23 @@ export default function TopNav({ onTestXP, onAdvanceDay, onResetDay }) {
                   {backupStatus && (
                     <div className="text-xs text-sage font-medium">{backupStatus}</div>
                   )}
+                </div>
+              )}
+
+              {/* Subtle Support & Bug Report link tucked inside Settings */}
+              {matchesSearch("Report a bug contact developer email support feedback", "issue mail github") && (
+                <div className="pt-2 border-t border-line/60">
+                  <Link
+                    href="/support/"
+                    onClick={() => setIsSettingsOpen(false)}
+                    className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs text-text-secondary hover:text-text-main hover:bg-surface-hover transition-colors min-h-[40px]"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Bug size={14} strokeWidth={1.6} className="text-text-muted" />
+                      <span>Report a bug or contact developer</span>
+                    </span>
+                    <span className="text-[11px] text-text-muted">Support</span>
+                  </Link>
                 </div>
               )}
 

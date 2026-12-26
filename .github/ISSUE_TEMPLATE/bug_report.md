@@ -20,3 +20,6 @@ A clear description of what happened and what you expected to happen.
 
 ## Screenshots or logs
 If applicable, add screenshots or console/terminal errors.
+
+---
+Prefer email for private reports? Contact **astatyncodes@gmail.com**.

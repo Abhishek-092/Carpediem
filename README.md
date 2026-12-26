@@ -167,6 +167,14 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and ou
 - **Android Shell**: Native **Kotlin** `WebView` with offline asset interception (`app.carpediem`)
 - **Typography**: `Cinzel`, `Bricolage Grotesque`, `DM Sans`, and `JetBrains Mono` (with clean offline system fallbacks)
 
+## Report a Bug & Contact
+
+Found a bug or want to reach the developer?
+
+- **GitHub Issues:** [Report a bug](https://github.com/Abhishek-092/Carpediem/issues/new?template=bug_report.md) or [request a feature](https://github.com/Abhishek-092/Carpediem/issues/new?template=feature_request.md)
+- **Email:** [astatyncodes@gmail.com](mailto:astatyncodes@gmail.com)
+- **In-app:** Open **Settings → Report a bug or contact developer**
+
 ## License
 
 This project is licensed under the **[MIT License](LICENSE)**. Copyright (c) 2026 Abhishek (`abhishek-092`).

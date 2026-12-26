@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
                     val uri = request?.url ?: return false
                     if (uri.host == localHost) return false
                     val scheme = uri.scheme?.lowercase()
-                    if (scheme != "https" && scheme != "http") {
+                    if (scheme != "https" && scheme != "http" && scheme != "mailto") {
                         return true
                     }
                     return try {
