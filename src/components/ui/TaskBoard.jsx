@@ -559,7 +559,7 @@ export default function TaskBoard({
 
       {/* Inline Quick-Add Bar with 1-Tap Effort Size Selector */}
       {activeTab !== "deadlines" && onQuickAdd && (
-        <form onSubmit={handleQuickSubmit} className="px-5 py-3 border-b border-line shrink-0 flex flex-col gap-2">
+        <form onSubmit={handleQuickSubmit} className="px-3.5 sm:px-5 py-3 border-b border-line shrink-0 flex flex-col gap-2">
           <div className="flex items-center gap-2 bg-surface-dim border border-line focus-within:border-accent/50 rounded-lg px-3 py-2 transition-colors">
             <Plus size={15} className="text-text-muted shrink-0" />
             <input
@@ -599,7 +599,7 @@ export default function TaskBoard({
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5">
+            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
               {QUEST_TIERS.map((tier) => {
                 const active = quickXp === tier.xp;
                 return (
@@ -608,7 +608,7 @@ export default function TaskBoard({
                     type="button"
                     onClick={() => setQuickXp(tier.xp)}
                     title={`${tier.label} (${tier.hint}) · +${tier.xp} XP · +${tier.gold}g`}
-                    className={`min-h-[30px] px-2 rounded-md text-[11px] font-mono tabular-nums whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
+                    className={`min-h-[32px] px-2.5 rounded-md text-[11px] font-mono tabular-nums whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
                       active
                         ? "border-accent/50 bg-accent-soft text-accent font-medium"
                         : "border-line bg-surface-dim text-text-muted hover:text-text-main"
