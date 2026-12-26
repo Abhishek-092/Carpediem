@@ -1,0 +1,205 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import { Compass, Shirt } from "lucide-react";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { getLevelForXP, getTotalXPNeededForLevel } from "@/lib/db";
+import { PIP_MESSAGES } from "@/lib/constants";
+import { getHeroTier, getHeroPathLabel, getEquipmentBonuses, DEFAULT_HERO_PATH } from "@/lib/equipment";
+import HeroAvatar from "./HeroAvatar";
+import PipMascot, { speakCheezWhiz, CHEEZWHIZ_GREETING } from "./PipMascot";
+
+export default function CharacterPanel({
+  userProfile,
+  tasks = [],
+  recentCelebration = false,
+  daysAway = 0,
+}) {
+  const { avatarState } = useAuth();
+  const [quoteIdx, setQuoteIdx] = useState(0);
+  const [showGreeting, setShowGreeting] = useState(false);
+
+  const xp = userProfile?.xp || 0;
+  const level = getLevelForXP(xp);
+  const heroPath = userProfile?.heroPath || DEFAULT_HERO_PATH;
+  const heroTier = getHeroTier(level, heroPath);
+
+  // Strictly compute perks from ONLY currently equipped AND owned items
+  const equippedGear = userProfile?.equippedGear && typeof userProfile.equippedGear === "object"
+    ? userProfile.equippedGear
+    : {};
+  const ownedGear = Array.isArray(userProfile?.ownedGear) ? userProfile.ownedGear : [];
+  const gearBonuses = useMemo(
+    () => getEquipmentBonuses(equippedGear, ownedGear),
+    [equippedGear, ownedGear]
+  );
+
+  const currentLevelMinXP = getTotalXPNeededForLevel(level);
+  const nextLevelMinXP = getTotalXPNeededForLevel(level + 1);
+  const xpNeededForNext = Math.max(1, nextLevelMinXP - currentLevelMinXP);
+  const progressToNext = Math.max(0, xp - currentLevelMinXP);
+  const progressPercentage = Math.min(100, Math.round((progressToNext / xpNeededForNext) * 100));
+
+  const dailyTasks = useMemo(
+    () => tasks.filter((t) => (t.frequency || "daily") === "daily"),
+    [tasks]
+  );
+  const allDoneToday = useMemo(() => {
+    if (dailyTasks.length === 0) return false;
+    return dailyTasks.every((t) =>
+      t.type === "streak" ? !!t.completedInCurrentPeriod : t.status === "completed"
+    );
+  }, [dailyTasks]);
+
+  const mood = useMemo(() => {
+    if (recentCelebration) return "celebrating";
+    if (allDoneToday) return "allDone";
+    if (daysAway >= 2) return "returning";
+    if (avatarState === "RESTING") return "resting";
+    return "idle";
+  }, [recentCelebration, allDoneToday, daysAway, avatarState]);
+
+  const messages = PIP_MESSAGES[mood] || PIP_MESSAGES.idle;
+  const currentMessage = messages[quoteIdx % messages.length];
+
+  const stats = userProfile?.stats || {};
+  const attributes = [
+    { label: "Vitality", value: stats.health || 0, color: "bg-sage" },
+    { label: "Intellect", value: (stats.learning || 0) + (stats.career || 0), color: "bg-secondary" },
+    { label: "Craft", value: stats.creative || 0, color: "bg-accent" },
+    { label: "Presence", value: (stats.social || 0) + (stats.personality || 0), color: "bg-[#A78BFA]" },
+  ];
+  const maxAttr = Math.max(25, ...attributes.map((a) => a.value));
+  const pathLabel = getHeroPathLabel(heroPath);
+
+  return (
+    <section className="flex flex-col gap-4">
+      {/* Main Evolving Hero Card with Attributes directly below Evolution Progress */}
+      <div className="surface-card p-5 flex flex-col gap-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 rounded-full bg-accent shrink-0" />
+              <span className="text-xs font-medium text-text-secondary truncate">
+                {userProfile?.name || "Traveler"} · {pathLabel}
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-1">
+              <span className="font-heading text-xl font-semibold text-text-main">
+                {heroTier.title}
+              </span>
+              <span className="font-mono text-xs text-accent tabular-nums">
+                Lv {level}
+              </span>
+            </div>
+            <span className="text-[11px] text-text-muted block mt-0.5 tabular-nums">
+              Tier {heroTier.tier} of 5 · {progressToNext}/{xpNeededForNext} xp
+            </span>
+          </div>
+
+          <Link
+            href="/shop"
+            title="Outfit & ornaments"
+            className="inline-flex items-center gap-1 rounded-lg bg-surface-dim border border-line hover:border-line-strong px-2.5 py-1.5 text-[11px] font-medium text-text-secondary hover:text-text-main transition-colors shrink-0"
+          >
+            <Shirt size={13} className="text-accent" />
+            <span>Gear</span>
+          </Link>
+        </div>
+
+        {/* Centerpiece Evolving Hero Avatar */}
+        <div className="rounded-xl bg-surface-dim border border-line py-3 flex flex-col items-center justify-center relative">
+          <HeroAvatar
+            level={level}
+            equippedGear={equippedGear}
+            heroPath={heroPath}
+            mood={recentCelebration ? "celebrating" : "steady"}
+            size={152}
+          />
+          {gearBonuses.activeItems.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-1.5 px-3 pt-1 pb-0.5">
+              {gearBonuses.activeItems.map((item) => (
+                <span
+                  key={item.id}
+                  className="rounded-md bg-surface border border-line px-2 py-0.5 text-[11px] text-text-secondary"
+                  title={`${item.name}: ${item.perkDetail}`}
+                >
+                  {item.perkShort}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Evolution progress bar */}
+        <div className="space-y-1.5">
+          <div className="h-2 w-full rounded-full bg-surface-raised overflow-hidden">
+            <motion.div
+              initial={false}
+              animate={{ width: `${progressPercentage}%` }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full rounded-full bg-accent"
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs text-text-muted tabular-nums">
+            <span>Evolution progress</span>
+            <span>{progressPercentage}%</span>
+          </div>
+        </div>
+
+        {/* Attributes placed cleanly below Evolution Progress */}
+        <div className="pt-3 border-t border-line flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-text-secondary flex items-center gap-1.5">
+              <Compass size={14} strokeWidth={1.6} className="text-accent" />
+              Attributes
+            </span>
+            <span className="text-[11px] text-text-muted">Core stats</span>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            {attributes.map((attr) => {
+              const pct = attr.value === 0 ? 0 : Math.min(100, Math.round((attr.value / maxAttr) * 100));
+              return (
+                <div key={attr.label} className="flex flex-col gap-1">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-text-secondary">{attr.label}</span>
+                    <span className="font-mono text-text-main tabular-nums">{attr.value}</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${attr.color} transition-[width] duration-500`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Compact Wizard Guide Card (shorter, placed below Hero card) */}
+      <button
+        type="button"
+        onClick={() => {
+          setQuoteIdx((prev) => prev + 1);
+          setShowGreeting(true);
+          speakCheezWhiz(CHEEZWHIZ_GREETING);
+          setTimeout(() => setShowGreeting(false), 4500);
+        }}
+        title="Tap CheezWhiz to speak"
+        className="surface-card px-4 py-3 flex items-center gap-3 text-left hover:border-line-strong transition-colors cursor-pointer"
+      >
+        <PipMascot mood={mood} size={56} className="shrink-0" />
+        <div className="min-w-0">
+          <span className="text-[11px] font-medium text-accent block">CheezWhiz</span>
+          <span className="text-xs leading-snug text-text-secondary block mt-0.5">
+            {showGreeting ? `"${CHEEZWHIZ_GREETING}"` : currentMessage}
+          </span>
+        </div>
+      </button>
+    </section>
+  );
+}

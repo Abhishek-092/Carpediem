@@ -1,0 +1,160 @@
+# CarpeDiem
+
+**Seize the day.** CarpeDiem is an open-source, **local-first** real-life RPG planner for daily, weekly, monthly, quarterly, and yearly quests. Turn everyday tasks and streaks into XP, gold, evolving gear, and steady momentum, with **no cloud database**, **no login wall**, and **full offline support** on both web and Android.
+
+---
+
+## Key Features
+
+- **100% Local-First & Private**: All progress saves directly on your device using IndexedDB (plus atomic JSON file storage inside the Android APK). Zero tracking, zero cloud backend required.
+- **Backup & Restore Anytime**: Export and import your entire save file as versioned JSON from **Settings → Local storage & backup** (with native Android Share support).
+- **Evolving RPG Hero**: Choose between **Baron**, **Wizard**, and **Ranger**, each with 5 distinct evolution tiers and custom weapon/shield/bow art.
+- **Shop, Inventory & Active Perks**: Buy ornaments across 5 equipment slots (one item per slot). Equipped items render on your Hero and activate real perks; unequipped items grant zero perks.
+- **CheezWhiz Guide**: A miniature hooded wizard companion who stays visible on the loading screen and home view. Tap him to hear *"Are you ready to seize the day, my son?"* in a deep old-wizard voice.
+- **Smart Auto-Tagging**: Typing quests like `"study cybersecurity and work on communication skills"` automatically assigns matching attribute tags so the right stats grow without manual busywork.
+- **Burning Streak Cards & Grace Buffer**: Active streaks burn with a smooth GPU-accelerated ember animation and include a forgiving grace buffer so a single missed day does not wipe your progress.
+- **Deadlines, Roadmaps & Focus Timer**: Track upcoming deadlines with countdowns, split big goals into phased roadmaps, and run 15/25/45-minute focus sessions for bonus XP.
+- **Distinct Achievement Medals**: Earn category-shaped Bronze, Silver, and Gold SVG medals instead of repetitive trophies.
+
+---
+
+## RPG Mechanics
+
+All RPG rules, formulas, class evolutions, equipment catalog, quest tiers, and auto-tagging details live in a dedicated documentation folder:
+
+- **[RPG Mechanics Overview](docs/rpg-mechanics/README.md)** (XP curve, design principles, CheezWhiz)
+- **[Classes, Evolutions & Equipment](docs/rpg-mechanics/classes-and-equipment.md)** (Baron, Wizard, Ranger, 5 slots, 10 ornaments)
+- **[Quests, Streaks, Attributes & Auto-Tagging](docs/rpg-mechanics/quests-streaks-and-tags.md)** (Errand/Quest/Challenge/Boss, formulas, Grace Buffer, accountability modes, auto-tag rules)
+
+---
+
+## Download & Install (Android APK & PWA)
+
+CarpeDiem ships a signed, standalone, offline Android APK directly in the repository:
+
+- **Direct APK file**: [`public/CarpeDiem.apk`](public/CarpeDiem.apk) (also served at `/download` when running or hosting the web app)
+
+### Download & Device Criteria
+
+| Property | Value |
+| :--- | :--- |
+| **Package ID** | `app.carpediem` |
+| **Version** | `1.0.0` (versionCode `2`) |
+| **APK Size** | `4.75 MB` (`4,975,965` bytes) |
+| **Minimum Android** | Android **7.0** (API `24`) |
+| **Target Android** | Android **15** (API `35`) |
+| **Network Required** | **None** (100% offline; no `INTERNET` permission declared) |
+| **Permissions** | `VIBRATE` (haptics), `POST_NOTIFICATIONS` (optional local reminders) |
+| **Storage Location** | On-device IndexedDB + `filesDir/carpediem-state.json` |
+| **Signing** | Signed with standard Android debug key for direct sideloading |
+
+### Install on Android (APK)
+
+1. Download [`public/CarpeDiem.apk`](public/CarpeDiem.apk) (or visit `/download` on a hosted build).
+2. Open the downloaded file on your Android phone and allow **Install unknown apps** for your browser or file manager if prompted.
+3. Launch **CarpeDiem**. Everything runs offline immediately with no sign-in required.
+4. *(Recommended)* Occasionally export a JSON backup from **Settings → Local storage & backup** to keep a portable copy of your progress.
+
+### Install as a Web App (PWA)
+
+1. Open the hosted web build in Chrome (Android/Desktop) or Safari (iOS).
+2. Select **Add to Home screen** / **Install app**.
+3. The service worker caches all routes (`carpediem-v2`) for fast offline use.
+
+> **Security & Verification Note:** For Play Store distribution or custom builds, fork the repo and sign with your own release keystore. You can verify the bundled APK signature anytime with `apksigner verify public/CarpeDiem.apk`.
+
+---
+
+## Architecture & Future Sync
+
+```text
+carpediem/
+├── android/                  # Native Kotlin WebView shell (offline asset loader + native bridges)
+├── docs/
+│   └── rpg-mechanics/        # Complete RPG mechanics, formulas, gear, and auto-tagging docs
+├── public/
+│   ├── CarpeDiem.apk         # Signed standalone offline Android APK
+│   └── sw.js                 # Offline service worker for PWA installs
+├── scripts/
+│   └── sync-android.mjs      # Copies static Next.js out/ export into Android assets
+└── src/
+    ├── app/                  # Next.js App Router pages (Today, Roadmaps, Shop, Inventory, Profile, Milestones, Download)
+    ├── components/           # Layout shell, HeroAvatar, PipMascot (CheezWhiz), EquipmentArt, AchievementMedal, TaskBoard
+    ├── context/              # Local-first AuthContext (instant device hydration, zero login wall)
+    └── lib/
+        ├── storage/localDb.js # IndexedDB + memory mirror + native Android file bridge + JSON export/import
+        ├── db.js             # RPG engine (quests, streaks, XP, rewards, inventory, gear, modules)
+        ├── constants.js      # Quest tiers, tags, auto-tag engine, achievements, CheezWhiz messages
+        ├── equipment.js      # Baron/Wizard/Ranger paths, tiers, equipment catalog, perk calculator
+        ├── haptics.js        # Native Android + Web Vibration API feedback
+        └── notifications.js  # Native Android + Web/PWA local reminders
+```
+
+### Planned Open-Source Cloud Sync (Optional)
+
+Future releases can layer optional **Google Drive `appDataFolder` sync** directly on top of `exportAllData()` and `importAllData()` in `src/lib/storage/localDb.js`. That keeps CarpeDiem completely free of hosted databases while letting users sync progress privately inside their own Google account.
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- **Node.js** 18+ (tested on Node 20+/25)
+- **JDK 17 or 21** + **Android SDK** (only required if rebuilding the Android APK)
+
+### Run the Web App
+
+No `.env` file or Firebase project is required:
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Build Static Export
+
+```bash
+npm run build
+```
+
+This generates the complete offline static site inside `out/` (`output: "export"`, `trailingSlash: true`).
+
+### Rebuild the Android APK from Source
+
+1. Build the static export and copy assets into the Android project:
+   ```bash
+   npm run build
+   npm run sync:android
+   ```
+2. Compile the signed release APK (ensure `android/local.properties` points `sdk.dir` to your local Android SDK):
+   ```bash
+   gradle -p android assembleRelease
+   ```
+   The APK is output to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `public/CarpeDiem.apk` to update the repository download link.
+
+---
+
+## Contributing
+
+Contributions are welcome! Because CarpeDiem is local-first with zero required credentials, getting started takes under a minute:
+
+1. Fork the repository and create a feature branch.
+2. Keep changes focused, accessible, and mobile-friendly (minimum `40px` touch targets on mobile, `>= 11px` readable typography, zero network dependencies for core features).
+3. Test RPG/storage changes thoroughly and ensure `npm run build` passes cleanly before opening a pull request.
+4. Update the relevant document in [`docs/rpg-mechanics/`](docs/rpg-mechanics/README.md) whenever formulas, gear, classes, or auto-tagging rules change.
+
+## Tech Stack
+
+- **[Next.js 14](https://nextjs.org/)** (App Router, static export)
+- **[React 18](https://react.dev/)**, **[Tailwind CSS 3](https://tailwindcss.com/)**, **[Framer Motion](https://www.framer.com/motion/)**
+- **[Lucide React](https://lucide.dev/)**, **[Chart.js](https://www.chartjs.org/)** & **[react-chartjs-2](https://reactcharts.co/)**
+- **Storage**: Browser **IndexedDB** + native Android file persistence (zero cloud database)
+- **Android Shell**: Native **Kotlin** `WebView` with offline asset interception (`app.carpediem`)
+- **Typography**: `Bricolage Grotesque`, `DM Sans`, and `JetBrains Mono` (with clean offline system fallbacks)
+
+## License
+
+CarpeDiem is being transitioned to an open-source release. Add your preferred OSI-approved license file (such as **MIT**) at the repository root before publishing publicly.
