@@ -27,6 +27,13 @@ export const TAG_TO_STAT = {
   mindset: "personality",
 };
 
+export const EXTRA_TAG = "extra";
+
+export const isExtraTag = (tag) => tag === "extra" || tag === "xtra";
+
+export const hasExtraTag = (tags) =>
+  Array.isArray(tags) && tags.some((t) => isExtraTag(t));
+
 export const TAG_COLORS = {
   career: "text-[#6C94B8] border-[#6C94B8]/30 bg-[#6C94B8]/10",
   finance: "text-[#5BA87E] border-[#5BA87E]/30 bg-[#5BA87E]/10",
@@ -35,18 +42,20 @@ export const TAG_COLORS = {
   social: "text-[#C97B8A] border-[#C97B8A]/30 bg-[#C97B8A]/10",
   fitness: "text-[#5BA87E] border-[#5BA87E]/30 bg-[#5BA87E]/10",
   mindset: "text-[#E5A93B] border-[#E5A93B]/30 bg-[#E5A93B]/10",
-  xtra: "text-[#8FA3B0] border-[#8FA3B0]/30 bg-[#8FA3B0]/10",
+  extra: "text-[#7DD3FC] border-[#38BDF8]/40 bg-[#38BDF8]/10",
+  xtra: "text-[#7DD3FC] border-[#38BDF8]/40 bg-[#38BDF8]/10",
 };
 
 export const TAG_SELECTED_COLORS = {
-  career: "bg-[#6C94B8] text-[#111317] border-[#6C94B8]",
-  finance: "bg-[#5BA87E] text-[#111317] border-[#5BA87E]",
-  academics: "bg-[#A78BFA] text-[#111317] border-[#A78BFA]",
-  creative: "bg-[#D4956A] text-[#111317] border-[#D4956A]",
-  social: "bg-[#C97B8A] text-[#111317] border-[#C97B8A]",
-  fitness: "bg-[#5BA87E] text-[#111317] border-[#5BA87E]",
-  mindset: "bg-[#E5A93B] text-[#14120D] border-[#E5A93B]",
-  xtra: "bg-[#8FA3B0] text-[#111317] border-[#8FA3B0]",
+  career: "bg-[#6C94B8] text-[#0E1116] border-[#9EC0DE]",
+  finance: "bg-[#5BA87E] text-[#0E1116] border-[#8AD1AB]",
+  academics: "bg-[#A78BFA] text-[#110D1F] border-[#CBB8FD]",
+  creative: "bg-[#D4956A] text-[#140F0A] border-[#E9BE9F]",
+  social: "bg-[#C97B8A] text-[#160D10] border-[#E3A6B2]",
+  fitness: "bg-[#5BA87E] text-[#0E1116] border-[#8AD1AB]",
+  mindset: "bg-[#E5A93B] text-[#14120D] border-[#F6CF7A]",
+  extra: "bg-[#38BDF8] text-[#08151E] border-[#93E0FC]",
+  xtra: "bg-[#38BDF8] text-[#08151E] border-[#93E0FC]",
 };
 
 export const ATTRIBUTE_LABELS = {
