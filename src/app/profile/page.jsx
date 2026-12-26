@@ -17,12 +17,21 @@ import {
 import { ArrowLeft, Shirt, Check } from "lucide-react";
 import Link from "next/link";
 
+import dynamic from "next/dynamic";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import StatRadarChart from "@/components/ui/RadarChart";
 import TopNav from "@/components/ui/TopNav";
 import HeroAvatar from "@/components/ui/HeroAvatar";
 import AchievementMedal from "@/components/ui/AchievementMedal";
 import { haptics } from "@/lib/haptics";
+
+const StatRadarChart = dynamic(() => import("@/components/ui/RadarChart"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[240px] flex items-center justify-center text-xs text-text-muted">
+      Loading chart...
+    </div>
+  ),
+});
 
 export default function ProfilePage() {
   const { user, userProfile, setUserProfile, loading, loginWithGoogle } = useAuth();
