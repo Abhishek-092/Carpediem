@@ -185,7 +185,7 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
                     className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
                       extraSelected
                         ? "font-semibold ring-2 ring-emerald-400/40 shadow-sm"
-                        : "bg-emerald-500/10 text-emerald-300 border-emerald-500/40 opacity-85 hover:opacity-100 font-medium"
+                        : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
                     }`}
                   >
                     <span className="skew-x-12 inline-flex items-center gap-1">
