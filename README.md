@@ -52,7 +52,7 @@ CarpeDiem ships a signed, standalone, offline Android APK directly in the reposi
 | :--- | :--- |
 | **Package ID** | `app.carpediem` |
 | **Version** | `2.2.0` (versionCode `4`) |
-| **APK Size** | `6.14 MB` (`6,434,051` bytes) |
+| **APK Size** | `6.14 MB` (`6,434,603` bytes) |
 | **Minimum Android** | Android **7.0** (API `24`) |
 | **Target Android** | Android **15** (API `35`) |
 | **Network Required** | **None** (100% offline; no `INTERNET` permission declared) |
