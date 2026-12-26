@@ -8,8 +8,7 @@ import {
   AVAILABLE_TAGS,
   EXTRA_TAG,
   QUEST_TIERS,
-  TAG_COLORS,
-  TAG_SELECTED_COLORS,
+  TAG_SELECTED_STYLES,
   hasExtraTag,
   inferTagsFromTitle,
 } from "@/lib/constants";
@@ -27,7 +26,7 @@ export default function AddTaskModal({
 
   const [title, setTitle] = useState("");
   const [type, setType] = useState("normal");
-  const [xpReward, setXpReward] = useState(15);
+  const [xpReward, setXpReward] = useState(35);
   const [selectedTags, setSelectedTags] = useState([]);
   const [manualTags, setManualTags] = useState(false);
   const [keepActiveOnFailure, setKeepActiveOnFailure] = useState(defaultKeepActive);
@@ -41,7 +40,7 @@ export default function AddTaskModal({
     if (!isOpen) return;
     setTitle("");
     setType("normal");
-    setXpReward(15);
+    setXpReward(35);
     setSelectedTags([]);
     setManualTags(false);
     setKeepActiveOnFailure(defaultKeepActive);
@@ -224,17 +223,22 @@ export default function AddTaskModal({
                   {allTags.map((tag) => {
                     const active = selectedTags.includes(tag);
                     const key = tag.toLowerCase();
-                    const activeCls =
-                      TAG_SELECTED_COLORS[key] || "bg-accent text-accent-ink border-accent";
+                    const activeStyle =
+                      TAG_SELECTED_STYLES[key] || {
+                        backgroundColor: "#E5A93B",
+                        color: "#171207",
+                        borderColor: "#F6D280",
+                      };
                     return (
                       <button
                         key={tag}
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleTag(tag)}
-                        className={`inline-flex items-center gap-1.5 min-h-[36px] rounded-lg border px-3 py-1.5 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                        style={active ? activeStyle : undefined}
+                        className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-lg border px-2.5 py-1 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
                           active
-                            ? `${activeCls} font-semibold ring-2 ring-white/25 shadow-sm`
+                            ? "font-semibold ring-2 ring-white/25 shadow-sm"
                             : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
                         }`}
                       >
@@ -244,27 +248,28 @@ export default function AddTaskModal({
                     );
                   })}
 
-                  {/* Parallelogram "Extra" tag for next-cycle, zero-penalty quests */}
+                  {/* Compact green parallelogram "Extra" tag for next-cycle, zero-penalty quests */}
                   <button
                     type="button"
                     aria-pressed={extraSelected}
                     onClick={() => toggleTag(EXTRA_TAG)}
-                    title="Add for next cycle. Complete now with zero penalty if carried forward."
-                    className={`inline-flex items-center min-h-[36px] px-3.5 py-1.5 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
+                    title="Next cycle · no penalty if carried over."
+                    style={extraSelected ? TAG_SELECTED_STYLES.extra : undefined}
+                    className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
                       extraSelected
-                        ? `${TAG_SELECTED_COLORS.extra} font-semibold ring-2 ring-[#38BDF8]/40 shadow-sm`
-                        : `${TAG_COLORS.extra} opacity-85 hover:opacity-100 font-medium`
+                        ? "font-semibold ring-2 ring-emerald-400/40 shadow-sm"
+                        : "bg-emerald-500/10 text-emerald-300 border-emerald-500/40 opacity-85 hover:opacity-100 font-medium"
                     }`}
                   >
-                    <span className="skew-x-12 inline-flex items-center gap-1.5">
-                      {extraSelected && <Check size={12} strokeWidth={3} className="shrink-0" />}
+                    <span className="skew-x-12 inline-flex items-center gap-1">
+                      {extraSelected && <Check size={11} strokeWidth={3} className="shrink-0" />}
                       <span>Extra</span>
                     </span>
                   </button>
                 </div>
                 {extraSelected && (
-                  <p className="text-[11px] text-[#7DD3FC] leading-relaxed">
-                    Scheduled for the next cycle. You can finish it now for full XP with no penalty if carried forward.
+                  <p className="text-[11px] text-emerald-300">
+                    Next cycle · no penalty if carried over.
                   </p>
                 )}
               </div>
