@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { getSystemDate } from "@/lib/db";
-import { TAG_COLORS, getQuestTierForXP } from "@/lib/constants";
+import { TAG_COLORS, getQuestTierForXP, isExtraTag } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 
 export default function TaskItem({
@@ -338,8 +338,19 @@ export default function TaskItem({
           )}
 
           {task.tags &&
-            task.tags.slice(0, 3).map((tag, idx) => {
+            task.tags.slice(0, 4).map((tag, idx) => {
               const key = tag.toLowerCase().trim();
+              if (isExtraTag(key)) {
+                return (
+                  <span
+                    key={idx}
+                    title="Next-cycle extra quest (zero penalty if carried forward)"
+                    className={`inline-flex items-center -skew-x-12 rounded-[3px] px-2 py-0.5 text-[11px] font-semibold border ${TAG_COLORS.extra}`}
+                  >
+                    <span className="skew-x-12">Extra</span>
+                  </span>
+                );
+              }
               const colorClass =
                 TAG_COLORS[key] || "text-text-secondary border-line bg-surface-dim";
               return (
@@ -347,7 +358,7 @@ export default function TaskItem({
                   key={idx}
                   className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium border capitalize ${colorClass}`}
                 >
-                  {tag === "xtra" ? "Bonus" : tag}
+                  {tag}
                 </span>
               );
             })}
