@@ -279,19 +279,31 @@ function PipMascot({ mood = "idle", size = 80, className = "" }) {
             transition={reduced || !isLoading ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
             style={{ transformOrigin: "84px 67px" }}
           />
-          {!reduced && (
+          {!reduced && isLoading && (
             <motion.ellipse
               cx="84"
               cy="67"
               rx="8.5"
               ry="3"
               stroke="#FBE096"
-              strokeOpacity={isLoading ? "0.95" : "0.65"}
-              strokeWidth={isLoading ? "1.2" : "0.9"}
+              strokeOpacity="0.95"
+              strokeWidth="1.2"
               fill="none"
               animate={{ rotate: 360 }}
-              transition={{ duration: isLoading ? 2.4 : 7, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
               style={{ transformOrigin: "84px 67px" }}
+            />
+          )}
+          {!reduced && !isLoading && (
+            <ellipse
+              cx="84"
+              cy="67"
+              rx="8.5"
+              ry="3"
+              stroke="#FBE096"
+              strokeOpacity="0.65"
+              strokeWidth="0.9"
+              fill="none"
             />
           )}
           <circle cx="84" cy="67" r="4.5" fill={orbMid} stroke={orbCore} strokeWidth="1" />
