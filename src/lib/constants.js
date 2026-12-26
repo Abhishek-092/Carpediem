@@ -42,8 +42,21 @@ export const TAG_COLORS = {
   social: "text-[#C97B8A] border-[#C97B8A]/30 bg-[#C97B8A]/10",
   fitness: "text-[#5BA87E] border-[#5BA87E]/30 bg-[#5BA87E]/10",
   mindset: "text-[#E5A93B] border-[#E5A93B]/30 bg-[#E5A93B]/10",
-  extra: "text-sky-300 border-sky-400/40 bg-sky-400/10",
-  xtra: "text-sky-300 border-sky-400/40 bg-sky-400/10",
+  extra: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
+  xtra: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
+};
+
+// Inline color hex values so Tailwind can never purge selected tag fills
+export const TAG_SELECTED_STYLES = {
+  career: { backgroundColor: "#6C94B8", color: "#0B1117", borderColor: "#A6C5E2" },
+  finance: { backgroundColor: "#5BA87E", color: "#09150E", borderColor: "#93D6B2" },
+  academics: { backgroundColor: "#A78BFA", color: "#110B22", borderColor: "#D1C1FD" },
+  creative: { backgroundColor: "#D4956A", color: "#19100A", borderColor: "#ECC3A6" },
+  social: { backgroundColor: "#C97B8A", color: "#1A0C10", borderColor: "#E5ABB6" },
+  fitness: { backgroundColor: "#4ADE80", color: "#052E16", borderColor: "#86EFAC" },
+  mindset: { backgroundColor: "#E5A93B", color: "#171207", borderColor: "#F6D280" },
+  extra: { backgroundColor: "#34D399", color: "#022C22", borderColor: "#A7F3D0" },
+  xtra: { backgroundColor: "#34D399", color: "#022C22", borderColor: "#A7F3D0" },
 };
 
 export const TAG_SELECTED_COLORS = {
@@ -52,10 +65,10 @@ export const TAG_SELECTED_COLORS = {
   academics: "bg-[#A78BFA] text-[#110D1F] border-[#CBB8FD]",
   creative: "bg-[#D4956A] text-[#140F0A] border-[#E9BE9F]",
   social: "bg-[#C97B8A] text-[#160D10] border-[#E3A6B2]",
-  fitness: "bg-[#5BA87E] text-[#0E1116] border-[#8AD1AB]",
+  fitness: "bg-[#4ADE80] text-[#052E16] border-[#86EFAC]",
   mindset: "bg-[#E5A93B] text-[#14120D] border-[#F6CF7A]",
-  extra: "bg-sky-400 text-slate-950 border-sky-200",
-  xtra: "bg-sky-400 text-slate-950 border-sky-200",
+  extra: "bg-emerald-400 text-emerald-950 border-emerald-200",
+  xtra: "bg-emerald-400 text-emerald-950 border-emerald-200",
 };
 
 export const ATTRIBUTE_LABELS = {
