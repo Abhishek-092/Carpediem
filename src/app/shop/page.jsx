@@ -441,7 +441,7 @@ export default function ShopPage() {
       {showCreate && (
         <div
           onClick={() => setShowCreate(false)}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
