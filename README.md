@@ -52,7 +52,7 @@ CarpeDiem ships a signed, standalone, offline Android APK directly in the reposi
 | :--- | :--- |
 | **Package ID** | `app.carpediem` |
 | **Version** | `2.2.0` (versionCode `4`) |
-| **APK Size** | `6.14 MB` (`6,439,712` bytes) |
+| **APK Size** | `6.14 MB` (`6,434,051` bytes) |
 | **Minimum Android** | Android **7.0** (API `24`) |
 | **Target Android** | Android **15** (API `35`) |
 | **Network Required** | **None** (100% offline; no `INTERNET` permission declared) |
@@ -71,7 +71,7 @@ CarpeDiem ships a signed, standalone, offline Android APK directly in the reposi
 
 1. Open the hosted web build in Chrome (Android/Desktop) or Safari (iOS).
 2. Select **Add to Home screen** / **Install app**.
-3. The service worker caches all routes (`carpediem-v4`) for fast offline use (network-first for page navigations, cache-first for static assets).
+3. The service worker caches all routes (`carpediem-v5`) for fast offline use (network-first for page navigations, cache-first for static assets).
 
 > **Security & Verification Note:** For Play Store distribution or custom builds, fork the repo and sign with your own release keystore. You can verify the bundled APK signature anytime with `apksigner verify public/CarpeDiem.apk`.
 
