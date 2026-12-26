@@ -916,8 +916,14 @@ export const failTask = async (taskId, userId, customDate = null) => {
       if (taskData.status !== "pending") {
         throw new Error("Task is not pending");
       }
-      if (taskData.promoteToNormalOnFailure) {
-        const newTags = (taskData.tags || []).filter(t => t !== "xtra");
+      const isTaskExtra =
+        Array.isArray(taskData.tags) &&
+        (taskData.tags.includes("extra") || taskData.tags.includes("xtra"));
+      if (isTaskExtra) {
+        // Extra quests carry forward to the next cycle with zero penalty
+        taskUpdates.createdAt = getSystemDate();
+      } else if (taskData.promoteToNormalOnFailure) {
+        const newTags = (taskData.tags || []).filter(t => t !== "xtra" && t !== "extra");
         taskUpdates.createdAt = getSystemDate(); // Today's date for renewal
         taskUpdates.tags = newTags;
         taskUpdates.promoteToNormalOnFailure = false;
@@ -930,7 +936,9 @@ export const failTask = async (taskId, userId, customDate = null) => {
     }
 
     const xpReward = Number.isFinite(Number(taskData.xpReward)) ? Number(taskData.xpReward) : 0;
-    const isXtra = taskData.tags && taskData.tags.includes("xtra");
+    const isXtra =
+      Array.isArray(taskData.tags) &&
+      (taskData.tags.includes("xtra") || taskData.tags.includes("extra"));
 
     // Softened, non-punishing economy with Sage Aura penalty reduction (strict ownership + 1-per-slot check)
     const failGearBonuses = getEquipmentBonuses(userData.equippedGear, userData.ownedGear);
@@ -1156,7 +1164,7 @@ export const undoTask = async (taskId, userId) => {
         const updatedStats = { ...userData.stats };
         const tags = taskData.tags || [];
         const userCustomTags = userData.customTags || [];
-        const isXtra = tags.includes("xtra");
+        const isXtra = tags.includes("xtra") || tags.includes("extra");
         if (!isXtra) {
           tags.forEach(tag => {
             const statCategory = TAG_TO_STAT[tag];
@@ -1388,7 +1396,9 @@ export const executeDailyReset = async (userId) => {
         const now = getSystemDate();
         if (now > end) {
           const xpReward = Number(taskData.xpReward);
-          const isXtra = taskData.tags && taskData.tags.includes("xtra");
+          const isXtra =
+            Array.isArray(taskData.tags) &&
+            (taskData.tags.includes("xtra") || taskData.tags.includes("extra"));
           const penaltyMultiplier = getTaskPenaltyMultiplier(userData);
           const xpPenalty = isXtra ? 0 : Math.round(xpReward * penaltyMultiplier);
           totalPenalty += xpPenalty;
@@ -1414,8 +1424,12 @@ export const executeDailyReset = async (userId) => {
             });
           }
 
-          if (taskData.promoteToNormalOnFailure) {
-            const newTags = (taskData.tags || []).filter(t => t !== "xtra");
+          if (isXtra) {
+            batch.update(taskDoc.ref, {
+              createdAt: getSystemDate()
+            });
+          } else if (taskData.promoteToNormalOnFailure) {
+            const newTags = (taskData.tags || []).filter(t => t !== "xtra" && t !== "extra");
             batch.update(taskDoc.ref, {
               createdAt: getSystemDate(),
               tags: newTags,
