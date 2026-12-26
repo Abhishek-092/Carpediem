@@ -154,99 +154,106 @@ export default function TaskBoard({
     return new Date(dateStr);
   };
 
-  const filteredTasks = tasks.filter((t) => {
-    const freq = t.frequency || "daily";
-    if (freq !== activeTab) return false;
-
-    if (t.type === "streak") return true;
-    if (t.status === "pending") return true;
-
+  const { sortedTasks, totalCount, doneCount, progressPct } = useMemo(() => {
     const standardFrequencies = ["daily", "weekly", "monthly", "quarterly", "yearly"];
-    let cycle = standardFrequencies.includes(freq) ? freq : "none";
-    let isCustomInterval = false;
-    let intervalValue = 1;
-    let intervalUnit = "none";
+    const filtered = tasks.filter((t) => {
+      const freq = t.frequency || "daily";
+      if (freq !== activeTab) return false;
 
-    if (!standardFrequencies.includes(freq) && userProfile?.customListCycles?.[freq]) {
-      const customObj = userProfile.customListCycles[freq];
-      if (customObj && typeof customObj === "object" && customObj.unit && customObj.unit !== "none") {
-        isCustomInterval = true;
-        intervalValue = customObj.value || 1;
-        intervalUnit = customObj.unit;
-      } else if (typeof customObj === "string" && standardFrequencies.includes(customObj)) {
-        cycle = customObj;
+      if (t.type === "streak") return true;
+      if (t.status === "pending") return true;
+
+      let cycle = standardFrequencies.includes(freq) ? freq : "none";
+      let isCustomInterval = false;
+      let intervalValue = 1;
+      let intervalUnit = "none";
+
+      if (!standardFrequencies.includes(freq) && userProfile?.customListCycles?.[freq]) {
+        const customObj = userProfile.customListCycles[freq];
+        if (customObj && typeof customObj === "object" && customObj.unit && customObj.unit !== "none") {
+          isCustomInterval = true;
+          intervalValue = customObj.value || 1;
+          intervalUnit = customObj.unit;
+        } else if (typeof customObj === "string" && standardFrequencies.includes(customObj)) {
+          cycle = customObj;
+        }
       }
-    }
 
-    if (t.status === "completed") {
-      if (userProfile?.removeCompletedInstantly) return false;
-      const parsedDate = parseFirestoreDate(t.completedAt);
-      const completedTime = parsedDate ? parsedDate.getTime() : 0;
-      if (!completedTime) return false;
-      if (cycle === "none" && !isCustomInterval) return true;
+      if (t.status === "completed") {
+        if (userProfile?.removeCompletedInstantly) return false;
+        const parsedDate = parseFirestoreDate(t.completedAt);
+        const completedTime = parsedDate ? parsedDate.getTime() : 0;
+        if (!completedTime) return false;
+        if (cycle === "none" && !isCustomInterval) return true;
 
-      let start = null;
-      if (standardFrequencies.includes(cycle)) {
-        const weekStart = userProfile?.weekStart !== undefined ? Number(userProfile.weekStart) : 1;
-        start = getPeriodBoundaries(cycle, getSystemDate(), weekStart).start;
-      } else if (isCustomInterval) {
-        const created = parseFirestoreDate(t.createdAt) || getSystemDate();
-        start = getCustomIntervalBoundaries(created, intervalValue, intervalUnit, getSystemDate()).start;
+        let start = null;
+        if (standardFrequencies.includes(cycle)) {
+          const weekStart = userProfile?.weekStart !== undefined ? Number(userProfile.weekStart) : 1;
+          start = getPeriodBoundaries(cycle, getSystemDate(), weekStart).start;
+        } else if (isCustomInterval) {
+          const created = parseFirestoreDate(t.createdAt) || getSystemDate();
+          start = getCustomIntervalBoundaries(created, intervalValue, intervalUnit, getSystemDate()).start;
+        }
+        return !start || completedTime >= start.getTime();
       }
-      return !start || completedTime >= start.getTime();
-    }
 
-    if (t.status === "failed") {
-      const parsedDate = parseFirestoreDate(t.failedAt);
-      const failedTime = parsedDate ? parsedDate.getTime() : 0;
-      if (!failedTime) return false;
-      if (cycle === "none" && !isCustomInterval) return true;
+      if (t.status === "failed") {
+        const parsedDate = parseFirestoreDate(t.failedAt);
+        const failedTime = parsedDate ? parsedDate.getTime() : 0;
+        if (!failedTime) return false;
+        if (cycle === "none" && !isCustomInterval) return true;
 
-      let start = null;
-      if (standardFrequencies.includes(cycle)) {
-        const weekStart = userProfile?.weekStart !== undefined ? Number(userProfile.weekStart) : 1;
-        start = getPeriodBoundaries(cycle, getSystemDate(), weekStart).start;
-      } else if (isCustomInterval) {
-        const created = parseFirestoreDate(t.createdAt) || getSystemDate();
-        start = getCustomIntervalBoundaries(created, intervalValue, intervalUnit, getSystemDate()).start;
+        let start = null;
+        if (standardFrequencies.includes(cycle)) {
+          const weekStart = userProfile?.weekStart !== undefined ? Number(userProfile.weekStart) : 1;
+          start = getPeriodBoundaries(cycle, getSystemDate(), weekStart).start;
+        } else if (isCustomInterval) {
+          const created = parseFirestoreDate(t.createdAt) || getSystemDate();
+          start = getCustomIntervalBoundaries(created, intervalValue, intervalUnit, getSystemDate()).start;
+        }
+        return !start || failedTime >= start.getTime();
       }
-      return !start || failedTime >= start.getTime();
-    }
 
-    return false;
-  });
+      return false;
+    });
 
-  const isTaskDoneOrSkipped = (t) =>
-    t.type === "streak" ? !!t.completedInCurrentPeriod : t.status === "completed" || t.status === "failed";
+    const isDoneOrSkipped = (t) =>
+      t.type === "streak" ? !!t.completedInCurrentPeriod : t.status === "completed" || t.status === "failed";
 
-  const getTaskPriority = (t) => {
-    if (t.type === "emergency") return 1;
-    if (t.type === "streak") return 2;
-    if (t.type === "normal") return t.tags && t.tags.includes("xtra") ? 4 : 3;
-    return 99;
-  };
+    const getPriority = (t) => {
+      if (t.type === "emergency") return 1;
+      if (t.type === "streak") return 2;
+      if (t.type === "normal") return t.tags && t.tags.includes("xtra") ? 4 : 3;
+      return 99;
+    };
 
-  const sortedTasks = [...filteredTasks].sort((a, b) => {
-    const doneA = isTaskDoneOrSkipped(a);
-    const doneB = isTaskDoneOrSkipped(b);
-    if (doneA !== doneB) return doneA ? 1 : -1;
-    if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
-    if (activeTab === "deadlines") {
-      const dA = parseDeadlineDate(a.deadlineDate)?.getTime() || Infinity;
-      const dB = parseDeadlineDate(b.deadlineDate)?.getTime() || Infinity;
-      if (dA !== dB) return dA - dB;
-    }
-    const pA = getTaskPriority(a);
-    const pB = getTaskPriority(b);
-    if (pA !== pB) return pA - pB;
-    return 0;
-  });
+    const sorted = filtered.sort((a, b) => {
+      const doneA = isDoneOrSkipped(a);
+      const doneB = isDoneOrSkipped(b);
+      if (doneA !== doneB) return doneA ? 1 : -1;
+      if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
+      if (activeTab === "deadlines") {
+        const dA = parseDeadlineDate(a.deadlineDate)?.getTime() || Infinity;
+        const dB = parseDeadlineDate(b.deadlineDate)?.getTime() || Infinity;
+        if (dA !== dB) return dA - dB;
+      }
+      const pA = getPriority(a);
+      const pB = getPriority(b);
+      if (pA !== pB) return pA - pB;
+      return 0;
+    });
 
-  const totalCount = sortedTasks.length;
-  const doneCount = sortedTasks.filter((t) =>
-    t.type === "streak" ? !!t.completedInCurrentPeriod : t.status === "completed"
-  ).length;
-  const progressPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+    const total = sorted.length;
+    const done = sorted.filter((t) =>
+      t.type === "streak" ? !!t.completedInCurrentPeriod : t.status === "completed"
+    ).length;
+    return {
+      sortedTasks: sorted,
+      totalCount: total,
+      doneCount: done,
+      progressPct: total > 0 ? Math.round((done / total) * 100) : 0,
+    };
+  }, [tasks, activeTab, userProfile?.customListCycles, userProfile?.removeCompletedInstantly, userProfile?.weekStart]);
 
   const detectedTags = useMemo(() => inferTagsFromTitle(quickTitle), [quickTitle]);
 
