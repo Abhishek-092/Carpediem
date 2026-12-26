@@ -33,6 +33,11 @@ export const AuthProvider = ({ children }) => {
   const [storageMode, setStorageMode] = useState("On this device");
 
   const loadLocalState = useCallback(async () => {
+    // Hard failsafe: never allow the loading screen to hang indefinitely
+    const failsafe = setTimeout(() => {
+      setHasSynced(true);
+      setLoading(false);
+    }, 2500);
     try {
       await ensureStoreReady();
       const [profile, userTasks] = await Promise.all([
@@ -55,6 +60,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Local store init error:", error);
     } finally {
+      clearTimeout(failsafe);
       setHasSynced(true);
       setLoading(false);
     }
