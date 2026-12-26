@@ -87,6 +87,15 @@ Ensure `android/local.properties` points `sdk.dir` to your local Android SDK. Th
 - Use the **Bug Report** or **Feature Request** issue template and include your platform (Desktop Web, Mobile Web/PWA, or Android APK version).
 - For private bug reports or direct contact, email **astatyncodes@gmail.com**.
 
+## Versioning
+
+CarpeDiem follows **Semantic Versioning (`MAJOR.MINOR.PATCH`)** and bumps Android `versionCode` by `+1` on every APK release:
+- `PATCH` (`2.3.x`): bug fixes, performance improvements, and minor polish
+- `MINOR` (`2.x.0`): new features or major UX updates
+- `MAJOR` (`x.0.0`): breaking storage/architecture changes
+
+Update `package.json`, `android/app/build.gradle.kts`, `src/app/layout.jsx`, and `README.md` together on every release.
+
 ## License
 
 By contributing to CarpeDiem, you agree that your contributions will be licensed under the [MIT License](LICENSE).
