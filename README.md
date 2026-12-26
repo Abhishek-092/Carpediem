@@ -6,7 +6,7 @@
 
 **Seize the day.** CarpeDiem is an open-source, **local-first** real-life RPG planner for daily, weekly, monthly, quarterly, and yearly quests. Turn everyday tasks and streaks into XP, gold, evolving gear, and steady momentum, with **no cloud database**, **no login wall**, and **full offline support** on both web and Android.
 
-> **[Download CarpeDiem for Android (Direct APK, 4.75 MB)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)** · [All Releases](https://github.com/Abhishek-092/Carpediem/releases) · [RPG Mechanics](docs/rpg-mechanics/README.md) · [Contributing](CONTRIBUTING.md)
+> **[Download CarpeDiem for Android (Direct APK, 4.81 MB)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)** · [All Releases](https://github.com/Abhishek-092/Carpediem/releases) · [RPG Mechanics](docs/rpg-mechanics/README.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
@@ -38,7 +38,7 @@ All RPG rules, formulas, class evolutions, equipment catalog, quest tiers, and a
 
 CarpeDiem ships a signed, standalone, offline Android APK directly in the repository:
 
-- **One-click direct download:** [Download `CarpeDiem.apk` (4.75 MB)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)
+- **One-click direct download:** [Download `CarpeDiem.apk` (4.81 MB)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)
 - **Raw mirror link:** `https://raw.githubusercontent.com/Abhishek-092/Carpediem/main/public/CarpeDiem.apk`
 - **GitHub Releases:** [github.com/Abhishek-092/Carpediem/releases](https://github.com/Abhishek-092/Carpediem/releases)
 - **Hosted web build:** Also served at `/download` when running or hosting the web app.
@@ -51,7 +51,7 @@ CarpeDiem ships a signed, standalone, offline Android APK directly in the reposi
 | :--- | :--- |
 | **Package ID** | `app.carpediem` |
 | **Version** | `1.0.0` (versionCode `2`) |
-| **APK Size** | `4.75 MB` (`4,975,973` bytes) |
+| **APK Size** | `4.81 MB` (`5,039,636` bytes) |
 | **Minimum Android** | Android **7.0** (API `24`) |
 | **Target Android** | Android **15** (API `35`) |
 | **Network Required** | **None** (100% offline; no `INTERNET` permission declared) |
