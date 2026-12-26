@@ -138,6 +138,7 @@ export default function Home() {
             return !t.completedInCurrentPeriod && periodEnd && now > periodEnd;
           }
           if (t.status !== "pending") return false;
+          if (Array.isArray(t.tags) && (t.tags.includes("extra") || t.tags.includes("xtra"))) return false;
           const freq = t.frequency || "daily";
           const std = ["daily", "weekly", "monthly", "quarterly", "yearly"];
           if (std.includes(freq)) {
@@ -202,6 +203,7 @@ export default function Home() {
           return !t.completedInCurrentPeriod && periodEnd && now > periodEnd;
         }
         if (t.status !== "pending") return false;
+        if (Array.isArray(t.tags) && (t.tags.includes("extra") || t.tags.includes("xtra"))) return false;
         const freq = t.frequency || "daily";
         const std = ["daily", "weekly", "monthly", "quarterly", "yearly"];
         if (std.includes(freq)) {
