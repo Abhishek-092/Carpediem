@@ -1,4 +1,4 @@
-const CACHE_NAME = "carpediem-v4";
+const CACHE_NAME = "carpediem-v5";
 const APP_SHELL = [
   "/",
   "/modules/",
