@@ -99,7 +99,7 @@ const jsonLd = {
   name: SITE_NAME,
   url: `${SITE_URL}/`,
   downloadUrl: "https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk",
-  softwareVersion: "2.2.0",
+  softwareVersion: "2.3.0",
   applicationCategory: "ProductivityApplication",
   operatingSystem: "Web, Android 7.0+",
   isAccessibleForFree: true,
