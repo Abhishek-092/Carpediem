@@ -134,7 +134,7 @@ function openIndexedDB() {
       clearTimeout(timer);
       resolve(val);
     };
-    const timer = setTimeout(() => finish(null), 1500);
+    const timer = setTimeout(() => finish(null), 800);
     try {
       const req = window.indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
@@ -161,7 +161,7 @@ function readFromIndexedDB(db) {
       clearTimeout(timer);
       resolve(val);
     };
-    const timer = setTimeout(() => finish(null), 1500);
+    const timer = setTimeout(() => finish(null), 800);
     try {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
@@ -236,17 +236,33 @@ export async function ensureStoreReady() {
       return memoryStore;
     }
 
-    idbHandle = await openIndexedDB();
+    const isNativeAndroid = typeof window.CarpeDiemNative?.loadState === "function";
     let loaded = null;
 
-    if (idbHandle) {
-      loaded = await readFromIndexedDB(idbHandle);
-    }
-    if (!loaded) {
+    if (isNativeAndroid) {
+      // Instant synchronous read from app-private JSON file inside Android APK
       loaded = readFromNativeBridge();
-    }
-    if (!loaded) {
-      loaded = readFromLocalStorage();
+      if (loaded) {
+        // Open IndexedDB quietly in background without blocking first paint
+        openIndexedDB().then((db) => {
+          idbHandle = db;
+        });
+      } else {
+        // Fallback to IndexedDB if native file is empty/missing (e.g. upgrade from older build)
+        idbHandle = await openIndexedDB();
+        if (idbHandle) {
+          loaded = await readFromIndexedDB(idbHandle);
+        }
+      }
+    } else {
+      // On web, hydrate immediately from IndexedDB (bounded by 800ms timeout)
+      idbHandle = await openIndexedDB();
+      if (idbHandle) {
+        loaded = await readFromIndexedDB(idbHandle);
+      }
+      if (!loaded) {
+        loaded = readFromLocalStorage();
+      }
     }
 
     if (loaded) {
