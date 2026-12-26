@@ -180,6 +180,7 @@ export default function EditTaskModal({ isOpen, onClose, onUpdate, task }) {
                   <button
                     type="button"
                     aria-pressed={extraSelected}
+                    title="Schedule quest for next cycle"
                     onClick={() => toggleTag(EXTRA_TAG)}
                     style={extraSelected ? TAG_SELECTED_STYLES.extra : undefined}
                     className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
