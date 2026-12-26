@@ -927,7 +927,7 @@ export const failTask = async (taskId, userId, customDate = null) => {
         taskUpdates.createdAt = getSystemDate(); // Today's date for renewal
         taskUpdates.tags = newTags;
         taskUpdates.promoteToNormalOnFailure = false;
-      } else if (taskData.keepActiveOnFailure) {
+      } else if (taskData.keepActiveOnFailure !== false) {
         taskUpdates.createdAt = getSystemDate(); // Today's date for renewal
       } else {
         taskUpdates.status = "failed";
@@ -1435,7 +1435,7 @@ export const executeDailyReset = async (userId) => {
               tags: newTags,
               promoteToNormalOnFailure: false
             });
-          } else if (taskData.keepActiveOnFailure) {
+          } else if (taskData.keepActiveOnFailure !== false) {
             batch.update(taskDoc.ref, {
               createdAt: getSystemDate()
             });
@@ -2382,6 +2382,7 @@ export const checkAndInjectScheduledTasks = async (userId) => {
               pearlsReward: getPearlsForXp(task.xpReward || 25),
               tags: Array.isArray(task.tags) ? task.tags : [],
               status: "pending",
+              keepActiveOnFailure: true,
               streakCount: 0,
               createdAt: serverTimestamp(),
               moduleId: roadmapMod.id,
@@ -2414,6 +2415,7 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                 pearlsReward: getPearlsForXp(xp),
                 tags: Array.isArray(firstPending.tags) ? firstPending.tags : [],
                 status: "pending",
+                keepActiveOnFailure: true,
                 streakCount: 0,
                 createdAt: serverTimestamp(),
                 moduleId: roadmapMod.id,
@@ -2457,6 +2459,7 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                 pearlsReward: getPearlsForXp(task.xpReward),
                 tags: task.tags,
                 status: "pending",
+                keepActiveOnFailure: true,
                 streakCount: 0,
                 createdAt: serverTimestamp(),
                 moduleId: roadmapMod.id,
@@ -2514,6 +2517,7 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                   pearlsReward: getPearlsForXp(task.xpReward),
                   tags: task.tags,
                   status: "pending",
+                  keepActiveOnFailure: true,
                   streakCount: 0,
                   createdAt: serverTimestamp(),
                   moduleId: roadmapMod.id,
