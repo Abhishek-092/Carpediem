@@ -42,8 +42,8 @@ export const TAG_COLORS = {
   social: "text-[#C97B8A] border-[#C97B8A]/30 bg-[#C97B8A]/10",
   fitness: "text-[#5BA87E] border-[#5BA87E]/30 bg-[#5BA87E]/10",
   mindset: "text-[#E5A93B] border-[#E5A93B]/30 bg-[#E5A93B]/10",
-  extra: "text-[#7DD3FC] border-[#38BDF8]/40 bg-[#38BDF8]/10",
-  xtra: "text-[#7DD3FC] border-[#38BDF8]/40 bg-[#38BDF8]/10",
+  extra: "text-sky-300 border-sky-400/40 bg-sky-400/10",
+  xtra: "text-sky-300 border-sky-400/40 bg-sky-400/10",
 };
 
 export const TAG_SELECTED_COLORS = {
@@ -54,8 +54,8 @@ export const TAG_SELECTED_COLORS = {
   social: "bg-[#C97B8A] text-[#160D10] border-[#E3A6B2]",
   fitness: "bg-[#5BA87E] text-[#0E1116] border-[#8AD1AB]",
   mindset: "bg-[#E5A93B] text-[#14120D] border-[#F6CF7A]",
-  extra: "bg-[#38BDF8] text-[#08151E] border-[#93E0FC]",
-  xtra: "bg-[#38BDF8] text-[#08151E] border-[#93E0FC]",
+  extra: "bg-sky-400 text-slate-950 border-sky-200",
+  xtra: "bg-sky-400 text-slate-950 border-sky-200",
 };
 
 export const ATTRIBUTE_LABELS = {
