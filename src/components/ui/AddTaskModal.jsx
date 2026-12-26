@@ -18,7 +18,6 @@ export default function AddTaskModal({
   onClose,
   onAdd,
   currentFrequency = "daily",
-  defaultKeepActive = true,
   defaultPromoteXtra = false,
 }) {
   const { userProfile } = useAuth();
@@ -29,7 +28,6 @@ export default function AddTaskModal({
   const [xpReward, setXpReward] = useState(35);
   const [selectedTags, setSelectedTags] = useState([]);
   const [manualTags, setManualTags] = useState(false);
-  const [keepActiveOnFailure, setKeepActiveOnFailure] = useState(defaultKeepActive);
   const [deadlineDate, setDeadlineDate] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -43,11 +41,10 @@ export default function AddTaskModal({
     setXpReward(35);
     setSelectedTags([]);
     setManualTags(false);
-    setKeepActiveOnFailure(defaultKeepActive);
     const today = getSystemDate();
     setDeadlineDate(today.toISOString().split("T")[0]);
     setTimeout(() => titleRef.current?.focus(), 60);
-  }, [isOpen, defaultKeepActive, defaultPromoteXtra]);
+  }, [isOpen, defaultPromoteXtra]);
 
   if (!isOpen) return null;
 
@@ -99,7 +96,7 @@ export default function AddTaskModal({
           pearlsReward: getPearlsForXp(xpReward),
           elysianStarsReward: 0,
           tags: selectedTags,
-          keepActiveOnFailure: extraSelected ? true : keepActiveOnFailure,
+          keepActiveOnFailure: true,
           promoteToNormalOnFailure: false,
         });
       }
@@ -269,28 +266,6 @@ export default function AddTaskModal({
                   </p>
                 )}
               </div>
-
-              {(type === "normal" || type === "emergency") && (
-                <label className="flex items-center gap-2.5 text-xs text-text-secondary cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={keepActiveOnFailure}
-                    onChange={(e) => setKeepActiveOnFailure(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[#E5A93B] cursor-pointer"
-                  />
-                  <span>
-                    Carry over to the{" "}
-                    {{
-                      daily: "next day",
-                      weekly: "next week",
-                      monthly: "next month",
-                      quarterly: "next quarter",
-                      yearly: "next year",
-                    }[currentFrequency] || "next cycle"}{" "}
-                    if unfinished
-                  </span>
-                </label>
-              )}
             </>
           )}
 
