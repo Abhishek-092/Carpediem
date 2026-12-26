@@ -265,7 +265,7 @@ export default function AddTaskModal({
                 </div>
                 {extraSelected && (
                   <p className="text-[11px] text-emerald-300">
-                    Next cycle · no penalty if carried over.
+                    Schedule quest for next cycle
                   </p>
                 )}
               </div>
