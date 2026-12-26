@@ -41,9 +41,9 @@ export function saveNotificationPrefs(prefs) {
 
 export async function registerServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return null;
-  // Never register the offline cache-first service worker during local development:
-  // it forces next dev to compile every route at once and can serve stale chunks on refresh.
-  if (process.env.NODE_ENV !== "production") {
+  // Never register the service worker during local development OR inside the native
+  // Android APK (where all assets are already served locally from assets/www).
+  if (process.env.NODE_ENV !== "production" || typeof window.CarpeDiemNative !== "undefined") {
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map((r) => r.unregister()));
