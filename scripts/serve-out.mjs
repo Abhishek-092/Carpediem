@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 
-const outDir = path.join(process.cwd(), "out");
+const outDir = path.resolve(process.cwd(), "out");
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || "127.0.0.1";
 
@@ -17,6 +17,7 @@ const MIME = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -28,18 +29,49 @@ const MIME = {
   ".apk": "application/vnd.android.package-archive",
 };
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
+function isInsideOutDir(target) {
+  const resolved = path.resolve(target);
+  return resolved === outDir || resolved.startsWith(outDir + path.sep);
+}
+
 const server = http.createServer((req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Method not allowed");
+    return;
+  }
+
   const reqUrl = (req.url || "/").split("?")[0];
-  let safePath;
+  let decoded;
   try {
-    safePath = path.normalize(decodeURIComponent(reqUrl)).replace(/^(\.\.(\/|\\|$))+/, "");
+    decoded = decodeURIComponent(reqUrl);
   } catch {
-    res.writeHead(400);
+    res.writeHead(400, SECURITY_HEADERS);
     res.end("Bad request");
     return;
   }
 
-  let filePath = path.join(outDir, safePath);
+  if (decoded.includes("\0") || decoded.includes("\\")) {
+    res.writeHead(400, SECURITY_HEADERS);
+    res.end("Bad request");
+    return;
+  }
+
+  const rawJoined = path.resolve(outDir, `.${decoded.startsWith("/") ? decoded : `/${decoded}`}`);
+  if (!isInsideOutDir(rawJoined)) {
+    res.writeHead(403, SECURITY_HEADERS);
+    res.end("Forbidden");
+    return;
+  }
+
+  let filePath = rawJoined;
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, "index.html");
   } else if (!fs.existsSync(filePath) && !path.extname(filePath)) {
@@ -47,18 +79,25 @@ const server = http.createServer((req, res) => {
     filePath = fs.existsSync(nested) ? nested : path.join(outDir, "index.html");
   }
 
-  if (!filePath.startsWith(outDir) || !fs.existsSync(filePath)) {
-    res.writeHead(404);
+  if (!isInsideOutDir(filePath) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    res.writeHead(404, SECURITY_HEADERS);
     res.end("Not found");
     return;
   }
 
   const ext = path.extname(filePath).toLowerCase();
-  const headers = { "Content-Type": MIME[ext] || "application/octet-stream" };
+  const headers = {
+    ...SECURITY_HEADERS,
+    "Content-Type": MIME[ext] || "application/octet-stream",
+  };
   if (ext === ".apk") {
     headers["Content-Disposition"] = 'attachment; filename="CarpeDiem.apk"';
   }
   res.writeHead(200, headers);
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
   fs.createReadStream(filePath).pipe(res);
 });
 
