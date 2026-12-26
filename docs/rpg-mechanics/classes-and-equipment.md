@@ -8,7 +8,7 @@ You can switch between three paths anytime from **Profile** (internal IDs remain
 
 | Path (Display Name) | Internal ID | Weapons & Visual Style | Lv 0+ | Lv 3+ | Lv 6+ | Lv 10+ | Lv 15+ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Baron** *(default)* | `knight` | Blades & heraldic kite shield | Squire | Guard | Knight | Captain | Baron |
+| **Knight** *(default)* | `knight` | Blades & heraldic kite shield | Recruit | Guard | Knight | Captain | Commander |
 | **Wizard** | `wizard` | Staves & arcane runes | Apprentice | Student | Mage | Wizard | Sage |
 | **Ranger** | `ranger` | Recurve longbow & back quiver | Scout | Tracker | Archer | Ranger | Master |
 

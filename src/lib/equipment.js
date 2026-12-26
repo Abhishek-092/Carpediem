@@ -13,7 +13,7 @@ export const EQUIPMENT_SLOTS = [
 ];
 
 export const HERO_PATHS = [
-  { id: "knight", label: "Baron", weaponHint: "Blades & shield", accent: "#E5A93B" },
+  { id: "knight", label: "Knight", weaponHint: "Blades & shield", accent: "#E5A93B" },
   { id: "wizard", label: "Wizard", weaponHint: "Staves & runes", accent: "#6C94B8" },
   { id: "ranger", label: "Ranger", weaponHint: "Longbows & quiver", accent: "#5BA87E" },
 ];
@@ -21,16 +21,16 @@ export const HERO_PATHS = [
 export const DEFAULT_HERO_PATH = "knight";
 
 export function getHeroPathLabel(heroPath = DEFAULT_HERO_PATH) {
-  return HERO_PATHS.find((p) => p.id === heroPath)?.label || "Baron";
+  return HERO_PATHS.find((p) => p.id === heroPath)?.label || "Knight";
 }
 
 export const HERO_TIERS_BY_PATH = {
   knight: [
-    { tier: 1, minLevel: 0, title: "Squire", note: "First blade in hand" },
+    { tier: 1, minLevel: 0, title: "Recruit", note: "First blade in hand" },
     { tier: 2, minLevel: 3, title: "Guard", note: "Steel & steady watch" },
     { tier: 3, minLevel: 6, title: "Knight", note: "Leading every morning" },
     { tier: 4, minLevel: 10, title: "Captain", note: "Keeper of long streaks" },
-    { tier: 5, minLevel: 15, title: "Baron", note: "Master of daily resolve" },
+    { tier: 5, minLevel: 15, title: "Commander", note: "Master of daily resolve" },
   ],
   wizard: [
     { tier: 1, minLevel: 0, title: "Apprentice", note: "First step in craft" },

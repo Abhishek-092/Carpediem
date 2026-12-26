@@ -14,7 +14,7 @@
 
 - **100% Local-First & Private**: All progress saves directly on your device using IndexedDB (plus atomic JSON file storage inside the Android APK). Zero tracking, zero cloud backend required.
 - **Backup & Restore Anytime**: Export and import your entire save file as versioned JSON from **Settings → Local storage & backup** (with native Android Share support).
-- **Evolving RPG Hero**: Choose between **Baron**, **Wizard**, and **Ranger**, each with 5 distinct evolution tiers and custom weapon/shield/bow art.
+- **Evolving RPG Hero**: Choose between **Knight**, **Wizard**, and **Ranger**, each with 5 distinct evolution tiers and custom weapon/shield/bow art.
 - **Shop, Inventory & Active Perks**: Buy ornaments across 5 equipment slots (one item per slot). Equipped items render on your Hero and activate real perks; unequipped items grant zero perks.
 - **CheezWhiz Guide**: A miniature hooded wizard companion who stays visible on the loading screen and home view. Tap him to hear *"Are you ready to seize the day, my son?"* in a deep old-wizard voice.
 - **Smart Auto-Tagging**: Typing quests like `"study cybersecurity and work on communication skills"` automatically assigns matching attribute tags so the right stats grow without manual busywork.
@@ -29,7 +29,7 @@
 All RPG rules, formulas, class evolutions, equipment catalog, quest tiers, and auto-tagging details live in a dedicated documentation folder:
 
 - **[RPG Mechanics Overview](docs/rpg-mechanics/README.md)** (XP curve, design principles, CheezWhiz)
-- **[Classes, Evolutions & Equipment](docs/rpg-mechanics/classes-and-equipment.md)** (Baron, Wizard, Ranger, 5 slots, 10 ornaments)
+- **[Classes, Evolutions & Equipment](docs/rpg-mechanics/classes-and-equipment.md)** (Knight, Wizard, Ranger, 5 slots, 10 ornaments)
 - **[Quests, Streaks, Attributes & Auto-Tagging](docs/rpg-mechanics/quests-streaks-and-tags.md)** (Errand/Quest/Challenge/Boss, formulas, Grace Buffer, accountability modes, auto-tag rules)
 
 ---
@@ -96,7 +96,7 @@ carpediem/
         ├── storage/localDb.js # IndexedDB + memory mirror + native Android file bridge + JSON export/import
         ├── db.js             # RPG engine (quests, streaks, XP, rewards, inventory, gear, modules)
         ├── constants.js      # Quest tiers, tags, auto-tag engine, achievements, CheezWhiz messages
-        ├── equipment.js      # Baron/Wizard/Ranger paths, tiers, equipment catalog, perk calculator
+        ├── equipment.js      # Knight/Wizard/Ranger paths, tiers, equipment catalog, perk calculator
         ├── haptics.js        # Native Android + Web Vibration API feedback
         └── notifications.js  # Native Android + Web/PWA local reminders
 ```

@@ -53,7 +53,7 @@ Ensure `android/local.properties` points `sdk.dir` to your local Android SDK. Th
 - `src/lib/storage/localDb.js` - IndexedDB + in-memory mirror + native Android file persistence + JSON backup/restore
 - `src/lib/db.js` - RPG engine (quests, streaks, XP, rewards, roadmaps, equipment)
 - `src/lib/constants.js` - Quest tiers, tags, auto-tag rules, achievements, CheezWhiz messages
-- `src/lib/equipment.js` - Baron, Wizard, and Ranger classes, evolution tiers, and item perks
+- `src/lib/equipment.js` - Knight, Wizard, and Ranger classes, evolution tiers, and item perks
 - `src/lib/roadmap.js` - Hierarchical yearly/monthly/weekly/daily roadmap generator
 - `android/` - Native Kotlin WebView shell with offline asset interception
 - `docs/rpg-mechanics/` - Documentation of all RPG formulas, classes, gear, and auto-tagging rules
@@ -64,7 +64,7 @@ Ensure `android/local.properties` points `sdk.dir` to your local Android SDK. Th
 2. **Keep mobile Android comfortable**: Avoid horizontal overflow on `390px` viewports, keep touch targets comfortable (`>= 40px` where practical), and keep text readable (`>= 11px`).
 3. **Avoid duplicate sources of truth**: Keep quest tiers, achievements, and class/equipment logic synchronized across `src/lib/constants.js`, `src/lib/db.js`, and `src/lib/equipment.js`.
 4. **Update RPG docs when mechanics change**: Update the relevant file under [`docs/rpg-mechanics/`](docs/rpg-mechanics/README.md) alongside any formula, gear, class, or auto-tag change.
-5. **Respect user-facing copy conventions**: Use **CarpeDiem**, **CheezWhiz**, **Baron / Wizard / Ranger**, **Errand / Quest / Challenge / Boss**, **Deadlines**, and **Streak** (not "Habit"). Avoid em-dashes in UI copy and docs.
+5. **Respect user-facing copy conventions**: Use **CarpeDiem**, **CheezWhiz**, **Knight / Wizard / Ranger**, **Errand / Quest / Challenge / Boss**, **Deadlines**, and **Streak** (not "Habit"). Avoid em-dashes in UI copy and docs.
 
 ## Submitting Changes
 

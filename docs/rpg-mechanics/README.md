@@ -4,7 +4,7 @@ CarpeDiem turns everyday planning into a calm, forgiving real-life RPG. The syst
 
 ## Documents in This Folder
 
-- [Classes, Evolutions & Equipment](./classes-and-equipment.md): The **Baron**, **Wizard**, and **Ranger** paths, evolution tiers, all 5 gear slots, the 10-item equipment catalog, and active perk rules.
+- [Classes, Evolutions & Equipment](./classes-and-equipment.md): The **Knight**, **Wizard**, and **Ranger** paths, evolution tiers, all 5 gear slots, the 10-item equipment catalog, and active perk rules.
 - [Quests, Streaks, Attributes & Auto-Tagging](./quests-streaks-and-tags.md): Quest tiers, XP/Gold/Pearl formulas, Grace Buffer streaks, accountability modes, smart auto-tagging, Focus Timer, Roadmaps, Deadlines, and Achievement medals.
 
 ## Design Principles
