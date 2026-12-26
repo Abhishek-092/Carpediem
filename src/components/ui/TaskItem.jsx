@@ -177,7 +177,7 @@ export default function TaskItem({
   return (
     <div
       id={`task-${task.id}`}
-      className={`group relative rounded-xl border px-3.5 py-3 flex items-start gap-3 transition-[background-color,border-color,opacity] duration-150 select-none ${
+      className={`group relative rounded-xl border px-3.5 py-3 flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3 transition-[background-color,border-color,opacity] duration-150 select-none ${
         isBurningStreak
           ? `streak-burning-card ${isDone ? "opacity-90" : ""}`
           : isDone
@@ -199,6 +199,7 @@ export default function TaskItem({
           <span aria-hidden="true" className="streak-ember" style={{ left: "82%", animationDelay: "1.4s" }} />
         </>
       )}
+      <div className="flex items-start gap-3 flex-1 min-w-0">
       {/* Drag Handle */}
       <div
         className="pt-1 text-text-muted/35 hover:text-text-secondary cursor-grab active:cursor-grabbing shrink-0 hidden sm:block"
@@ -356,9 +357,10 @@ export default function TaskItem({
           )}
         </div>
       </div>
+      </div>
 
-      {/* Right Side XP + Quiet Hover Actions */}
-      <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 shrink-0">
+      {/* Right Side XP + Quiet Hover Actions (clean full-width footer row on mobile) */}
+      <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pl-11 sm:pl-0 pt-1 sm:pt-0 border-t border-line/50 sm:border-t-0">
         <span
           className={`font-mono text-xs tabular-nums whitespace-nowrap ${
             isDone ? "text-sage" : isSkipped ? "text-text-muted" : "text-text-secondary"
