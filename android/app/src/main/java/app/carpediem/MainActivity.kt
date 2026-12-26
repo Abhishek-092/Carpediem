@@ -36,11 +36,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val ioExecutor = Executors.newSingleThreadExecutor()
 
     private val localHost = "appassets.carpediem.local"
     private val localOrigin = "https://$localHost/"
@@ -83,12 +85,10 @@ class MainActivity : AppCompatActivity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                databaseEnabled = true
                 allowFileAccess = false
                 allowContentAccess = false
                 @Suppress("DEPRECATION")
@@ -198,6 +198,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         webView.destroy()
+        ioExecutor.shutdown()
         super.onDestroy()
     }
 
@@ -205,22 +206,29 @@ class MainActivity : AppCompatActivity() {
         val decoded = try {
             Uri.decode(rawPath.substringBefore("?").substringBefore("#"))
         } catch (_: Exception) {
-            return null
+            return notFoundResponse()
         }
         if (decoded.contains('\u0000') || decoded.contains('\\')) {
-            return null
+            return notFoundResponse()
         }
         val cleanPath = decoded.trimStart('/')
         if (cleanPath.split('/').any { it == ".." }) {
-            return null
+            return notFoundResponse()
         }
+        // Map Next.js "_next/" requests to "next/" (AAPT2 strips underscore-prefixed dirs)
+        val mappedPath = if (cleanPath.startsWith("_next/")) {
+            "next/" + cleanPath.removePrefix("_next/")
+        } else {
+            cleanPath
+        }
+        val hasExtension = mappedPath.substringAfterLast('/', mappedPath).contains('.')
         val candidates = buildList {
-            if (cleanPath.isEmpty()) {
+            if (mappedPath.isEmpty()) {
                 add("www/index.html")
             } else {
-                add("www/$cleanPath")
-                if (!cleanPath.contains('.')) {
-                    val trimmed = cleanPath.trimEnd('/')
+                add("www/$mappedPath")
+                if (!hasExtension) {
+                    val trimmed = mappedPath.trimEnd('/')
                     add("www/$trimmed/index.html")
                     add("www/$trimmed.html")
                 }
@@ -231,13 +239,19 @@ class MainActivity : AppCompatActivity() {
             if (!assetPath.startsWith("www/")) continue
             try {
                 val stream = assets.open(assetPath)
+                val isImmutable = assetPath.startsWith("www/next/static/")
+                val cacheHeader = if (isImmutable) {
+                    "public, max-age=31536000, immutable"
+                } else {
+                    "no-cache, must-revalidate"
+                }
                 return WebResourceResponse(
                     guessMimeType(assetPath),
                     "utf-8",
                     stream
                 ).apply {
                     responseHeaders = mapOf(
-                        "Cache-Control" to "public, max-age=31536000, immutable",
+                        "Cache-Control" to cacheHeader,
                         "Access-Control-Allow-Origin" to "https://$localHost",
                         "X-Content-Type-Options" to "nosniff"
                     )
@@ -247,11 +261,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        return try {
-            WebResourceResponse("text/html", "utf-8", assets.open("www/index.html"))
-        } catch (_: Exception) {
-            null
+        // Never return HTML for missing JS/CSS/image assets (causes silent broken UI)
+        if (hasExtension) {
+            return notFoundResponse()
         }
+
+        return try {
+            WebResourceResponse("text/html", "utf-8", assets.open("www/index.html")).apply {
+                responseHeaders = mapOf(
+                    "Cache-Control" to "no-cache, must-revalidate",
+                    "X-Content-Type-Options" to "nosniff"
+                )
+            }
+        } catch (_: Exception) {
+            notFoundResponse()
+        }
+    }
+
+    private fun notFoundResponse(): WebResourceResponse {
+        return WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            404,
+            "Not Found",
+            mapOf("X-Content-Type-Options" to "nosniff"),
+            ByteArrayInputStream("Not Found".toByteArray(Charsets.UTF_8))
+        )
     }
 
     private fun guessMimeType(path: String): String {
@@ -294,15 +329,20 @@ class MainActivity : AppCompatActivity() {
         fun saveState(json: String): Boolean {
             if (json.length > 20 * 1024 * 1024) return false
             return try {
-                val target = File(context.filesDir, stateFileName)
-                val temp = File(context.filesDir, "$stateFileName.tmp")
-                temp.writeText(json, Charsets.UTF_8)
-                val renamed = temp.exists() && temp.renameTo(target)
-                if (!renamed) {
-                    temp.copyTo(target, overwrite = true)
-                    temp.delete()
+                ioExecutor.execute {
+                    try {
+                        val target = File(context.filesDir, stateFileName)
+                        val temp = File(context.filesDir, "$stateFileName.tmp")
+                        temp.writeText(json, Charsets.UTF_8)
+                        val renamed = temp.exists() && temp.renameTo(target)
+                        if (!renamed) {
+                            temp.copyTo(target, overwrite = true)
+                            temp.delete()
+                        }
+                    } catch (_: Exception) {
+                    }
                 }
-                target.exists()
+                true
             } catch (_: Exception) {
                 false
             }
