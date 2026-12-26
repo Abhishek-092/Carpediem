@@ -1,11 +1,21 @@
 {
   "name": "carpediem",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "An open-source, local-first, offline real-life RPG planner for web and Android.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Abhishek-092/Carpediem.git"
+  },
+  "homepage": "https://github.com/Abhishek-092/Carpediem#readme",
+  "bugs": {
+    "url": "https://github.com/Abhishek-092/Carpediem/issues"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/serve-out.mjs",
     "lint": "next lint",
     "sync:android": "node scripts/sync-android.mjs"
   },

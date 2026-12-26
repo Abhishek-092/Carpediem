@@ -51,6 +51,10 @@ export default function Home() {
   useEffect(() => {
     profileRef.current = userProfile;
   }, [userProfile]);
+  const tasksCountRef = useRef(tasks.length);
+  useEffect(() => {
+    tasksCountRef.current = tasks.length;
+  }, [tasks.length]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -95,7 +99,7 @@ export default function Home() {
 
   const fetchData = useCallback(async () => {
     if (!user) return;
-    if (tasks.length === 0) setDataLoading(true);
+    if (tasksCountRef.current === 0) setDataLoading(true);
     try {
       const [profile, userTasks] = await Promise.all([
         getUserProfile(user.uid),

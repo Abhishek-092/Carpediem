@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import {
   getUserProfile,
   getUserInventory,
-  useInventoryItems,
+  consumeInventoryItems,
   deleteInventoryItems,
   toggleEquipGear,
 } from "@/lib/db";
@@ -54,7 +54,10 @@ export default function InventoryPage() {
   }, [user, fetchInventory, setUserProfile]);
 
   const equippedGear = userProfile?.equippedGear || {};
-  const ownedGear = Array.isArray(userProfile?.ownedGear) ? userProfile.ownedGear : [];
+  const ownedGear = useMemo(
+    () => (Array.isArray(userProfile?.ownedGear) ? userProfile.ownedGear : []),
+    [userProfile?.ownedGear]
+  );
 
   // Combine Firestore equipment inventory docs + legacy ownedGear IDs so nothing ever goes missing
   const gearEntries = useMemo(() => {
@@ -111,7 +114,7 @@ export default function InventoryPage() {
     if (!user) return;
     haptics.complete();
     try {
-      const result = await useInventoryItems([item.id], user.uid);
+      const result = await consumeInventoryItems([item.id], user.uid);
       const updatedProfile = await getUserProfile(user.uid);
       if (updatedProfile) setUserProfile(updatedProfile);
       await fetchInventory(user.uid);

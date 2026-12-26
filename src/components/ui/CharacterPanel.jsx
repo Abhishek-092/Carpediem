@@ -27,10 +27,17 @@ export default function CharacterPanel({
   const heroTier = getHeroTier(level, heroPath);
 
   // Strictly compute perks from ONLY currently equipped AND owned items
-  const equippedGear = userProfile?.equippedGear && typeof userProfile.equippedGear === "object"
-    ? userProfile.equippedGear
-    : {};
-  const ownedGear = Array.isArray(userProfile?.ownedGear) ? userProfile.ownedGear : [];
+  const equippedGear = useMemo(
+    () =>
+      userProfile?.equippedGear && typeof userProfile.equippedGear === "object"
+        ? userProfile.equippedGear
+        : {},
+    [userProfile?.equippedGear]
+  );
+  const ownedGear = useMemo(
+    () => (Array.isArray(userProfile?.ownedGear) ? userProfile.ownedGear : []),
+    [userProfile?.ownedGear]
+  );
   const gearBonuses = useMemo(
     () => getEquipmentBonuses(equippedGear, ownedGear),
     [equippedGear, ownedGear]

@@ -130,8 +130,8 @@ export default function TaskBoard({
       localStorage.setItem("task_board_tabs_order", JSON.stringify(updatedTabs));
     } catch {}
 
-    if (updatedTabs.length > 0 && !updatedTabs.includes(activeTab)) {
-      setActiveTab(updatedTabs[0]);
+    if (updatedTabs.length > 0) {
+      setActiveTab((cur) => (updatedTabs.includes(cur) ? cur : updatedTabs[0]));
     }
   }, [userProfile?.enabledDefaultLists, mounted]);
 

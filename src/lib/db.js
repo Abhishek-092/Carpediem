@@ -2116,7 +2116,7 @@ export const useInventoryItem = async (itemId, userId) => {
   });
 };
 
-export const useInventoryItems = async (itemIds, userId) => {
+export const consumeInventoryItems = async (itemIds, userId) => {
   if (!Array.isArray(itemIds) || itemIds.length === 0) {
     throw new Error("No items specified!");
   }
@@ -2340,14 +2340,14 @@ export const checkAndInjectScheduledTasks = async (userId) => {
   let updatedModulesCount = 0;
   const newlyInjectedTasks = [];
 
-  for (const module of activeModules) {
+  for (const roadmapMod of activeModules) {
     let moduleUpdated = false;
-    const isLaneBased = Array.isArray(module.units) && module.units.some((u) => Boolean(u.lane));
+    const isLaneBased = Array.isArray(roadmapMod.units) && roadmapMod.units.some((u) => Boolean(u.lane));
 
     if (isLaneBased) {
       // Hierarchical cadence mode: advance each lane (daily, weekly, monthly, yearly) independently.
       // Only 1 active uncompleted quest per lane sits on the board at a time.
-      for (const unit of module.units) {
+      for (const unit of roadmapMod.units) {
         if (unit.status === "completed") continue;
         for (const chapter of (unit.chapters || [])) {
           const allTasks = chapter.tasks || [];
@@ -2370,8 +2370,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
               status: "pending",
               streakCount: 0,
               createdAt: serverTimestamp(),
-              moduleId: module.id,
-              moduleTitle: module.title,
+              moduleId: roadmapMod.id,
+              moduleTitle: roadmapMod.title,
               unitId: unit.id,
               chapterId: chapter.id,
               roadmapTaskId: task.id,
@@ -2402,8 +2402,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                 status: "pending",
                 streakCount: 0,
                 createdAt: serverTimestamp(),
-                moduleId: module.id,
-                moduleTitle: module.title,
+                moduleId: roadmapMod.id,
+                moduleTitle: roadmapMod.title,
                 unitId: unit.id,
                 chapterId: chapter.id,
                 roadmapTaskId: firstPending.id
@@ -2418,8 +2418,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
       }
     } else {
       // Legacy sequential unit/chapter mode (backwards compatible)
-      for (let uIdx = 0; uIdx < module.units.length; uIdx++) {
-        const unit = module.units[uIdx];
+      for (let uIdx = 0; uIdx < roadmapMod.units.length; uIdx++) {
+        const unit = roadmapMod.units[uIdx];
         if (unit.status === "completed") continue;
         
         for (let cIdx = 0; cIdx < unit.chapters.length; cIdx++) {
@@ -2445,8 +2445,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                 status: "pending",
                 streakCount: 0,
                 createdAt: serverTimestamp(),
-                moduleId: module.id,
-                moduleTitle: module.title,
+                moduleId: roadmapMod.id,
+                moduleTitle: roadmapMod.title,
                 unitId: unit.id,
                 chapterId: chapter.id,
                 roadmapTaskId: task.id,
@@ -2502,8 +2502,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
                   status: "pending",
                   streakCount: 0,
                   createdAt: serverTimestamp(),
-                  moduleId: module.id,
-                  moduleTitle: module.title,
+                  moduleId: roadmapMod.id,
+                  moduleTitle: roadmapMod.title,
                   unitId: unit.id,
                   chapterId: chapter.id,
                   roadmapTaskId: task.id
@@ -2523,8 +2523,8 @@ export const checkAndInjectScheduledTasks = async (userId) => {
     }
     
     if (moduleUpdated) {
-      const modRef = doc(db, "modules", module.id);
-      batch.update(modRef, { units: module.units });
+      const modRef = doc(db, "modules", roadmapMod.id);
+      batch.update(modRef, { units: roadmapMod.units });
       updatedModulesCount++;
     }
   }

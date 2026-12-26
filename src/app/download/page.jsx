@@ -65,7 +65,7 @@ export default function DownloadPage() {
               </a>
               <span className="inline-flex items-center justify-center gap-1.5 text-xs text-text-muted">
                 <ShieldCheck size={14} className="text-sage" />
-                <span>Android 8.0+ · Or install from Chrome menu</span>
+                <span>Android 7.0+ · Or install from Chrome menu</span>
               </span>
             </div>
           </div>
