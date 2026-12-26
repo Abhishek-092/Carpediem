@@ -641,7 +641,7 @@ export default function Home() {
 
       {/* Warm Welcome Back Check-in */}
       {showWelcomeBack && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4">
           <div className="surface-card w-full max-w-md p-6 flex flex-col gap-4 shadow-2xl">
             <div className="flex flex-col items-center text-center gap-2">
               <PipMascot mood="returning" size={96} />
@@ -741,7 +741,7 @@ export default function Home() {
       {deletingTask && (
         <div
           onClick={() => setDeletingTask(null)}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -773,7 +773,7 @@ export default function Home() {
       {showBalanceModal && (
         <div
           onClick={() => setShowBalanceModal(false)}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
