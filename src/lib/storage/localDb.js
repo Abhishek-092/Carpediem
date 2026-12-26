@@ -27,12 +27,24 @@ const DEFAULT_COLLECTIONS = [
   "logs",
   "modules",
 ];
+const ALLOWED_COLLECTIONS = new Set(DEFAULT_COLLECTIONS);
+const MAX_IMPORT_BYTES = 10 * 1024 * 1024; // 10 MB hard cap for backup imports
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isSafeKey(key) {
+  return typeof key === "string" && key.length > 0 && !FORBIDDEN_KEYS.has(key);
+}
+
+function isPlainObject(val) {
+  return val !== null && typeof val === "object" && !Array.isArray(val);
+}
 
 // In-memory document store: { [collectionName]: { [docId]: plainObject } }
 let memoryStore = createEmptyStore();
 let initPromise = null;
 let idbHandle = null;
 let persistTimer = null;
+let lastPersistError = null;
 let txQueue = Promise.resolve();
 let listeners = new Set();
 
@@ -65,6 +77,7 @@ function normalizeValue(val) {
     }
     const out = {};
     for (const [k, v] of Object.entries(val)) {
+      if (!isSafeKey(k)) continue;
       if (v !== undefined) out[k] = normalizeValue(v);
     }
     return out;
@@ -84,13 +97,15 @@ function cloneDoc(obj) {
 function applyMerge(target, patch) {
   const next = cloneDoc(target) || {};
   for (const [key, rawVal] of Object.entries(patch || {})) {
+    if (!isSafeKey(key)) continue;
     const val = normalizeValue(rawVal);
     if (key.includes(".")) {
       const parts = key.split(".");
+      if (parts.some((p) => !isSafeKey(p))) continue;
       let cursor = next;
       for (let i = 0; i < parts.length - 1; i++) {
         const p = parts[i];
-        if (!cursor[p] || typeof cursor[p] !== "object" || Array.isArray(cursor[p])) {
+        if (!Object.prototype.hasOwnProperty.call(cursor, p) || !isPlainObject(cursor[p])) {
           cursor[p] = {};
         }
         cursor = cursor[p];
@@ -151,6 +166,7 @@ function writeToIndexedDB(db, snapshot) {
       store.put(snapshot, SNAPSHOT_KEY);
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
     } catch {
       resolve(false);
     }
@@ -182,11 +198,16 @@ function readFromLocalStorage() {
 
 function hydrateStoreShape(raw) {
   const clean = createEmptyStore();
-  if (!raw || typeof raw !== "object") return clean;
+  if (!isPlainObject(raw)) return clean;
   for (const [col, docs] of Object.entries(raw)) {
-    if (docs && typeof docs === "object" && !Array.isArray(docs)) {
-      clean[col] = cloneDoc(docs);
+    if (!isSafeKey(col) || !ALLOWED_COLLECTIONS.has(col)) continue;
+    if (!isPlainObject(docs)) continue;
+    const sanitizedDocs = {};
+    for (const [id, data] of Object.entries(docs)) {
+      if (!isSafeKey(id) || !isPlainObject(data)) continue;
+      sanitizedDocs[id] = normalizeValue(data);
     }
+    clean[col] = sanitizedDocs;
   }
   return clean;
 }
@@ -220,11 +241,16 @@ export async function ensureStoreReady() {
 }
 
 function persistNow() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") return Promise.resolve(true);
   const snapshot = cloneDoc(memoryStore);
+  let idbPromise = Promise.resolve(true);
 
   if (idbHandle) {
-    writeToIndexedDB(idbHandle, snapshot);
+    idbPromise = writeToIndexedDB(idbHandle, snapshot).then((ok) => {
+      if (!ok) lastPersistError = "IndexedDB write failed; fallback mirror kept.";
+      else lastPersistError = null;
+      return ok;
+    });
   }
 
   // Mirror compact JSON string to native Android internal file storage if inside APK
@@ -237,14 +263,21 @@ function persistNow() {
 
   if (typeof window.CarpeDiemNative?.saveState === "function") {
     try {
-      window.CarpeDiemNative.saveState(json);
-    } catch {}
+      const saved = window.CarpeDiemNative.saveState(json);
+      if (saved === false) lastPersistError = "Native file save returned false.";
+    } catch {
+      lastPersistError = "Native file save threw an error.";
+    }
   }
 
   // Keep localStorage mirror as lightweight backup on web
   try {
     window.localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(snapshot));
-  } catch {}
+  } catch {
+    if (!idbHandle) lastPersistError = "Browser storage quota exceeded or blocked.";
+  }
+
+  return idbPromise;
 }
 
 function schedulePersist() {
@@ -321,8 +354,18 @@ export function query(colRef, ...constraints) {
 }
 
 function getField(obj, field) {
-  if (!field.includes(".")) return obj?.[field];
-  return field.split(".").reduce((acc, part) => (acc == null ? undefined : acc[part]), obj);
+  if (!field || typeof field !== "string") return undefined;
+  if (!field.includes(".")) {
+    return isSafeKey(field) && obj && Object.prototype.hasOwnProperty.call(obj, field)
+      ? obj[field]
+      : undefined;
+  }
+  return field.split(".").reduce((acc, part) => {
+    if (acc == null || !isSafeKey(part) || !Object.prototype.hasOwnProperty.call(acc, part)) {
+      return undefined;
+    }
+    return acc[part];
+  }, obj);
 }
 
 function matchesWhere(data, c) {
@@ -530,38 +573,72 @@ export async function exportAllData() {
   };
 }
 
-export async function importAllData(payload, { mode = "replace" } = {}) {
-  await ensureStoreReady();
-  if (!payload || typeof payload !== "object") {
+export function validateBackupPayload(payload) {
+  if (!isPlainObject(payload)) {
     throw new Error("Invalid backup file.");
   }
-  const source = payload.app === "CarpeDiem" && payload.data ? payload.data : payload;
-  if (!source || typeof source !== "object" || Array.isArray(source)) {
+  if (payload.app !== undefined && payload.app !== "CarpeDiem") {
+    throw new Error("Backup file does not belong to CarpeDiem.");
+  }
+  if (payload.schemaVersion !== undefined && Number(payload.schemaVersion) > 1) {
+    throw new Error("Backup schema version is newer than this app supports.");
+  }
+
+  const serializedSize = JSON.stringify(payload).length;
+  if (serializedSize > MAX_IMPORT_BYTES) {
+    throw new Error("Backup file exceeds the 10 MB safety limit.");
+  }
+
+  const source = payload.app === "CarpeDiem" && payload.data !== undefined ? payload.data : payload;
+  if (!isPlainObject(source)) {
     throw new Error("Backup data format not recognized.");
   }
 
-  const normalized = hydrateStoreShape(source);
-  if (mode === "merge") {
-    for (const [col, docs] of Object.entries(normalized)) {
-      const target = ensureCol(col);
-      for (const [id, data] of Object.entries(docs)) {
-        target[id] = cloneDoc(data);
-      }
-    }
-  } else {
-    memoryStore = normalized;
+  const recognizedKeys = Object.keys(source).filter((k) => isSafeKey(k) && ALLOWED_COLLECTIONS.has(k));
+  if (recognizedKeys.length === 0) {
+    throw new Error("Backup file contains no recognized CarpeDiem collections.");
   }
 
-  persistNow();
-  notifyChange();
-  return getStorageStats();
+  return hydrateStoreShape(source);
+}
+
+export async function importAllData(payload, { mode = "replace" } = {}) {
+  if (mode !== "replace" && mode !== "merge") {
+    throw new Error("Invalid import mode.");
+  }
+  const normalized = validateBackupPayload(payload);
+
+  const task = txQueue.then(async () => {
+    await ensureStoreReady();
+    if (mode === "merge") {
+      for (const [col, docs] of Object.entries(normalized)) {
+        const target = ensureCol(col);
+        for (const [id, data] of Object.entries(docs)) {
+          target[id] = cloneDoc(data);
+        }
+      }
+    } else {
+      memoryStore = normalized;
+    }
+
+    await persistNow();
+    notifyChange();
+    return getStorageStats();
+  });
+
+  txQueue = task.catch(() => {});
+  return task;
 }
 
 export async function resetAllLocalData() {
-  await ensureStoreReady();
-  memoryStore = createEmptyStore();
-  persistNow();
-  notifyChange();
+  const task = txQueue.then(async () => {
+    await ensureStoreReady();
+    memoryStore = createEmptyStore();
+    await persistNow();
+    notifyChange();
+  });
+  txQueue = task.catch(() => {});
+  return task;
 }
 
 export function getStorageStats() {
@@ -576,6 +653,7 @@ export function getStorageStats() {
     rewardsCount: Object.keys(memoryStore.rewards || {}).length,
     inventoryCount: Object.keys(memoryStore.inventory || {}).length,
     modulesCount: Object.keys(memoryStore.modules || {}).length,
+    lastPersistError,
   };
 }
 
@@ -584,11 +662,12 @@ export function flushLocalStorage() {
     clearTimeout(persistTimer);
     persistTimer = null;
   }
-  persistNow();
+  return persistNow();
 }
 
 export function __resetMemoryForTests() {
   memoryStore = createEmptyStore();
   initPromise = null;
   idbHandle = null;
+  lastPersistError = null;
 }

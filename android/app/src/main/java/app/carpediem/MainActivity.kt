@@ -90,7 +90,11 @@ class MainActivity : AppCompatActivity() {
                 domStorageEnabled = true
                 databaseEnabled = true
                 allowFileAccess = false
-                allowContentAccess = true
+                allowContentAccess = false
+                @Suppress("DEPRECATION")
+                allowFileAccessFromFileURLs = false
+                @Suppress("DEPRECATION")
+                allowUniversalAccessFromFileURLs = false
                 mediaPlaybackRequiresUserGesture = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 cacheMode = WebSettings.LOAD_DEFAULT
@@ -124,11 +128,15 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     val uri = request?.url ?: return false
                     if (uri.host == localHost) return false
+                    val scheme = uri.scheme?.lowercase()
+                    if (scheme != "https" && scheme != "http") {
+                        return true
+                    }
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         true
                     } catch (_: Exception) {
-                        false
+                        true
                     }
                 }
             }
@@ -194,7 +202,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun serveLocalAsset(rawPath: String): WebResourceResponse? {
-        val cleanPath = rawPath.substringBefore("?").substringBefore("#").trimStart('/')
+        val decoded = try {
+            Uri.decode(rawPath.substringBefore("?").substringBefore("#"))
+        } catch (_: Exception) {
+            return null
+        }
+        if (decoded.contains('\u0000') || decoded.contains('\\')) {
+            return null
+        }
+        val cleanPath = decoded.trimStart('/')
+        if (cleanPath.split('/').any { it == ".." }) {
+            return null
+        }
         val candidates = buildList {
             if (cleanPath.isEmpty()) {
                 add("www/index.html")
@@ -209,6 +228,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         for (assetPath in candidates) {
+            if (!assetPath.startsWith("www/")) continue
             try {
                 val stream = assets.open(assetPath)
                 return WebResourceResponse(
@@ -218,7 +238,8 @@ class MainActivity : AppCompatActivity() {
                 ).apply {
                     responseHeaders = mapOf(
                         "Cache-Control" to "public, max-age=31536000, immutable",
-                        "Access-Control-Allow-Origin" to "*"
+                        "Access-Control-Allow-Origin" to "https://$localHost",
+                        "X-Content-Type-Options" to "nosniff"
                     )
                 }
             } catch (_: Exception) {
@@ -271,14 +292,17 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveState(json: String): Boolean {
+            if (json.length > 20 * 1024 * 1024) return false
             return try {
                 val target = File(context.filesDir, stateFileName)
                 val temp = File(context.filesDir, "$stateFileName.tmp")
                 temp.writeText(json, Charsets.UTF_8)
-                if (temp.exists()) {
-                    temp.renameTo(target)
+                val renamed = temp.exists() && temp.renameTo(target)
+                if (!renamed) {
+                    temp.copyTo(target, overwrite = true)
+                    temp.delete()
                 }
-                true
+                target.exists()
             } catch (_: Exception) {
                 false
             }
@@ -296,11 +320,15 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveBackupFile(filename: String, json: String): Boolean {
+            if (json.length > 20 * 1024 * 1024) return false
             return try {
-                val safeName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-                val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+                val cleaned = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_").trimStart('.')
+                val safeName = if (cleaned.isEmpty()) "carpediem-backup.json" else cleaned.take(120)
+                val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return false
                 if (!dir.exists()) dir.mkdirs()
                 val file = File(dir, safeName)
+                val dirCanonical = dir.canonicalPath + File.separator
+                if (!file.canonicalPath.startsWith(dirCanonical)) return false
                 file.writeText(json, Charsets.UTF_8)
 
                 runOnUiThread {
