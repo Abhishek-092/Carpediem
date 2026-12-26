@@ -19,7 +19,7 @@ export default function LevelUpOverlay({ isVisible, level, userProfile, onClose 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-4"
           onClick={onClose}
         >
           <motion.div
