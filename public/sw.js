@@ -1,4 +1,4 @@
-const CACHE_NAME = "carpediem-v3";
+const CACHE_NAME = "carpediem-v4";
 const APP_SHELL = [
   "/",
   "/modules/",
@@ -33,11 +33,28 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Cache-first for static assets, stale-while-revalidate for pages (instant offline launch)
+// Network-first for HTML navigations (avoids stale chunk hashes on refresh),
+// cache-first for static assets (instant offline launch).
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/_next/webpack-hmr")) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match("/")))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

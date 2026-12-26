@@ -41,6 +41,19 @@ export function saveNotificationPrefs(prefs) {
 
 export async function registerServiceWorker() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return null;
+  // Never register the offline cache-first service worker during local development:
+  // it forces next dev to compile every route at once and can serve stale chunks on refresh.
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k.startsWith("carpediem-")).map((k) => caches.delete(k)));
+      }
+    } catch {}
+    return null;
+  }
   try {
     return await navigator.serviceWorker.register("/sw.js");
   } catch {
