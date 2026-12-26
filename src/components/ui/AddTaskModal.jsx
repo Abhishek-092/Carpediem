@@ -235,7 +235,17 @@ export default function AddTaskModal({
                     onChange={(e) => setKeepActiveOnFailure(e.target.checked)}
                     className="w-4 h-4 rounded accent-[#E5A93B] cursor-pointer"
                   />
-                  <span>Carry over to the next day if unfinished</span>
+                  <span>
+                    Carry over to the{" "}
+                    {{
+                      daily: "next day",
+                      weekly: "next week",
+                      monthly: "next month",
+                      quarterly: "next quarter",
+                      yearly: "next year",
+                    }[currentFrequency] || "next cycle"}{" "}
+                    if unfinished
+                  </span>
                 </label>
               )}
             </>
