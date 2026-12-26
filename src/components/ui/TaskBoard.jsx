@@ -223,7 +223,10 @@ export default function TaskBoard({
     const getPriority = (t) => {
       if (t.type === "emergency") return 1;
       if (t.type === "streak") return 2;
-      if (t.type === "normal") return t.tags && t.tags.includes("xtra") ? 4 : 3;
+      if (t.type === "normal") {
+        const isExtra = t.tags && (t.tags.includes("extra") || t.tags.includes("xtra"));
+        return isExtra ? 4 : 3;
+      }
       return 99;
     };
 
