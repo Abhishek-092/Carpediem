@@ -173,11 +173,10 @@ export default function AddTaskModal({
                       key={opt.id}
                       type="button"
                       onClick={() => setType(opt.id)}
-                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                        type === opt.id
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${type === opt.id
                           ? "border-accent/50 bg-accent-soft text-text-main"
                           : "border-line bg-surface-dim text-text-secondary hover:border-line-strong"
-                      }`}
+                        }`}
                     >
                       <div className="text-xs font-medium">{opt.label}</div>
                       <div className="text-[11px] text-text-muted">{opt.sub}</div>
@@ -194,11 +193,10 @@ export default function AddTaskModal({
                       key={tier.id}
                       type="button"
                       onClick={() => setXpReward(tier.xp)}
-                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                        xpReward === tier.xp
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${xpReward === tier.xp
                           ? "border-accent/50 bg-accent-soft text-text-main"
                           : "border-line bg-surface-dim text-text-secondary hover:border-line-strong"
-                      }`}
+                        }`}
                     >
                       <div className="text-xs font-medium flex items-center justify-between gap-1">
                         <span>{tier.label}</span>
@@ -236,11 +234,10 @@ export default function AddTaskModal({
                         aria-pressed={active}
                         onClick={() => toggleTag(tag)}
                         style={active ? activeStyle : undefined}
-                        className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-lg border px-2.5 py-1 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
-                          active
+                        className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-lg border px-2.5 py-1 text-xs capitalize transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${active
                             ? "font-semibold ring-2 ring-white/25 shadow-sm"
                             : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
-                        }`}
+                          }`}
                       >
                         {active && <Check size={12} strokeWidth={3} className="shrink-0" />}
                         <span>{tag}</span>
@@ -253,13 +250,12 @@ export default function AddTaskModal({
                     type="button"
                     aria-pressed={extraSelected}
                     onClick={() => toggleTag(EXTRA_TAG)}
-                    title="Next cycle · no penalty if carried over."
+                    title="Schedule quest for next cycle"
                     style={extraSelected ? TAG_SELECTED_STYLES.extra : undefined}
-                    className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${
-                      extraSelected
+                    className={`inline-flex items-center min-h-[34px] px-2.5 py-1 -skew-x-12 rounded-[4px] border text-xs transition-[background-color,border-color,color,transform,box-shadow] duration-100 active:scale-95 cursor-pointer select-none ${extraSelected
                         ? "font-semibold ring-2 ring-emerald-400/40 shadow-sm"
                         : "bg-surface-dim text-text-muted border-line opacity-80 hover:opacity-100 hover:border-line-strong hover:text-text-main font-medium"
-                    }`}
+                      }`}
                   >
                     <span className="skew-x-12 inline-flex items-center gap-1">
                       {extraSelected && <Check size={11} strokeWidth={3} className="shrink-0" />}
