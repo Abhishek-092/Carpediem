@@ -192,14 +192,16 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
       </div>
 
       <div className={isPage ? "space-y-4 pt-2" : "flex-1 overflow-y-auto custom-scrollbar px-5 py-3 space-y-4"}>
-        {isAndroid && matchesSearch("Theme appearance dark light system mode", "color display") && (
+        {matchesSearch("Theme appearance dark light system mode", "color display") && (
           <div className="flex flex-col gap-2 pb-4 border-b border-line">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-text-main">Theme</span>
               <span className="text-xs font-mono text-accent capitalize">{themePref}</span>
             </div>
             <p className="text-xs text-text-muted">
-              Defaults to your device theme. Switch to light or dark anytime.
+              {isAndroid
+                ? "Follows your device theme by default. Switch anytime."
+                : "Dark mode by default. Switch to light or system anytime."}
             </p>
             <div className="grid grid-cols-3 gap-2 mt-1">
               {[
