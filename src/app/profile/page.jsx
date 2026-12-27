@@ -261,7 +261,7 @@ export default function ProfilePage() {
       <div className="surface-card p-5 flex flex-col gap-5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-main transition-colors"
+          className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-main transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Back to today</span>
