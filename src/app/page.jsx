@@ -612,7 +612,7 @@ export default function Home() {
               onTerminateTab={handleTerminateTab}
               onReorderTasks={handleReorderTasks}
               onEditTask={setEditingTask}
-              dragAnywhere={!!userProfile?.dragAnywhere}
+              dragAnywhere={userProfile?.dragAnywhere !== false}
               isEditing={isEditing}
               setIsEditing={setIsEditing}
               showAddInput={showAddInput}
