@@ -21,7 +21,7 @@ export default function DownloadPage() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-main transition-colors w-fit"
+          className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-main transition-colors w-fit"
         >
           <ArrowLeft size={14} />
           <span>Back to today</span>
