@@ -44,9 +44,11 @@ import { getEquipmentBonuses } from "@/lib/equipment";
 import HeroAvatar from "@/components/ui/HeroAvatar";
 import { haptics } from "@/lib/haptics";
 import { checkScheduledReminders } from "@/lib/notifications";
+import { useIsAndroidApp } from "@/lib/platform";
 
 export default function Home() {
   const { user, userProfile, setUserProfile, tasks, setTasks, loading, hasSynced, loginWithGoogle } = useAuth();
+  const isAndroid = useIsAndroidApp();
   const profileRef = useRef(userProfile);
   useEffect(() => {
     profileRef.current = userProfile;
@@ -565,12 +567,14 @@ export default function Home() {
       <DashboardLayout>
         {/* Left Sidebar */}
         <div className="flex flex-col gap-4">
-          <CharacterPanel
-            userProfile={userProfile}
-            tasks={tasks}
-            recentCelebration={recentCelebration}
-            daysAway={daysAway}
-          />
+          {!isAndroid && (
+            <CharacterPanel
+              userProfile={userProfile}
+              tasks={tasks}
+              recentCelebration={recentCelebration}
+              daysAway={daysAway}
+            />
+          )}
           <FocusTimer onCompleteSession={handleFocusComplete} />
           <button
             type="button"
