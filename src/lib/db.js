@@ -1425,8 +1425,12 @@ export const executeDailyReset = async (userId) => {
           }
 
           if (isXtra) {
+            // Promote next-cycle Extra quests into normal quests when the new cycle begins (zero penalty)
+            const promotedTags = (taskData.tags || []).filter(t => t !== "xtra" && t !== "extra");
             batch.update(taskDoc.ref, {
-              createdAt: getSystemDate()
+              createdAt: getSystemDate(),
+              tags: promotedTags,
+              promoteToNormalOnFailure: false
             });
           } else if (taskData.promoteToNormalOnFailure) {
             const newTags = (taskData.tags || []).filter(t => t !== "xtra" && t !== "extra");
