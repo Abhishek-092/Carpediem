@@ -3,7 +3,7 @@
 import { memo, useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-export const CHEEZWHIZ_GREETING = "Are you ready to seize the day, my son?";
+export const CHEEZWHIZ_GREETING = "Are you ready to seize the day?";
 
 /**
  * Uses the browser Web Speech API so tapping CheezWhiz speaks his greeting
@@ -19,7 +19,7 @@ export function speakCheezWhiz(text = CHEEZWHIZ_GREETING) {
     // Add gentle old-wizard cadence pauses when speaking the default greeting
     const spokenText =
       text === CHEEZWHIZ_GREETING
-        ? "Are you ready... to seize the day... my son?"
+        ? "Are you ready... to seize the day?"
         : text;
 
     const speakNow = () => {
