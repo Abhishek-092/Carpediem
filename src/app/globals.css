@@ -8,6 +8,55 @@
     --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
     --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Default Dark Theme Tokens */
+    --cd-bg: 19 20 23;
+    --cd-surface: 27 29 34;
+    --cd-surface-dim: 23 25 30;
+    --cd-surface-raised: 35 38 45;
+    --cd-surface-bright: 42 46 55;
+    --cd-surface-ambient: rgba(27, 29, 34, 0.85);
+    --cd-line: rgba(240, 237, 230, 0.08);
+    --cd-line-strong: rgba(240, 237, 230, 0.14);
+    --cd-accent: 229 169 59;
+    --cd-accent-soft: rgba(229, 169, 59, 0.12);
+    --cd-accent-border: rgba(229, 169, 59, 0.35);
+    --cd-accent-ink: 20 18 13;
+    --cd-secondary: 108 148 184;
+    --cd-sage: 91 168 126;
+    --cd-sage-soft: rgba(91, 168, 126, 0.12);
+    --cd-danger: 201 100 82;
+    --cd-danger-container: 61 33 29;
+    --cd-error: 224 139 123;
+    --cd-text-main: 240 237 230;
+    --cd-text-secondary: 161 158 149;
+    --cd-text-muted: 123 120 112;
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    --cd-bg: 246 244 239;
+    --cd-surface: 255 255 255;
+    --cd-surface-dim: 239 236 229;
+    --cd-surface-raised: 233 229 221;
+    --cd-surface-bright: 223 218 208;
+    --cd-surface-ambient: rgba(255, 255, 255, 0.92);
+    --cd-line: rgba(28, 25, 23, 0.09);
+    --cd-line-strong: rgba(28, 25, 23, 0.16);
+    --cd-accent: 194 125 14;
+    --cd-accent-soft: rgba(194, 125, 14, 0.12);
+    --cd-accent-border: rgba(194, 125, 14, 0.38);
+    --cd-accent-ink: 255 253 247;
+    --cd-secondary: 58 109 156;
+    --cd-sage: 45 129 88;
+    --cd-sage-soft: rgba(45, 129, 88, 0.12);
+    --cd-danger: 184 68 50;
+    --cd-danger-container: 249 227 223;
+    --cd-error: 184 68 50;
+    --cd-text-main: 28 25 23;
+    --cd-text-secondary: 87 83 78;
+    --cd-text-muted: 120 113 108;
+    color-scheme: light;
   }
 
   html,
@@ -20,13 +69,12 @@
 
   body {
     @apply bg-background text-text-main font-body antialiased min-h-[100dvh];
-    color-scheme: dark;
-    caret-color: #E5A93B;
+    caret-color: rgb(var(--cd-accent));
   }
 
   ::selection {
-    background: rgba(229, 169, 59, 0.28);
-    color: #F0EDE6;
+    background: var(--cd-accent-soft);
+    color: rgb(var(--cd-text-main));
   }
 
   h1,
@@ -55,6 +103,11 @@
     letter-spacing: 0.045em;
     color: #F6E6BE;
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  html[data-theme="light"] .brand-wordmark {
+    color: #6B440B;
+    text-shadow: none;
   }
 
   .pb-safe {
