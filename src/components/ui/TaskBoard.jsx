@@ -8,6 +8,7 @@ import PipMascot from "./PipMascot";
 import WeeklyRhythm from "./WeeklyRhythm";
 import { useAuth } from "@/context/AuthContext";
 import { useIsAndroidApp } from "@/lib/platform";
+import { haptics } from "@/lib/haptics";
 import {
   updateUserSettings,
   getSystemDate,
@@ -21,6 +22,7 @@ import { getGoldForXp, getPearlsForXp } from "@/lib/db";
 function ReorderTaskItem({
   task,
   dragAnywhere,
+  isAndroid,
   isEditing,
   onCompleteTask,
   onFailTask,
@@ -29,15 +31,67 @@ function ReorderTaskItem({
   onEditTask,
 }) {
   const dragControls = useDragControls();
+  const longPressTimerRef = useRef(null);
+  const startPosRef = useRef({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearLongPress, []);
+
+  const useLongPressDrag = isAndroid && dragAnywhere;
+
+  const handlePointerDown = (e) => {
+    if (!useLongPressDrag) return;
+    if (e.target.closest("button, a, input, select, textarea")) return;
+    clearLongPress();
+    const nativeEvent = e.nativeEvent;
+    startPosRef.current = { x: e.clientX, y: e.clientY };
+    longPressTimerRef.current = setTimeout(() => {
+      longPressTimerRef.current = null;
+      setIsDragging(true);
+      haptics.tap();
+      dragControls.start(nativeEvent);
+    }, 280);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!longPressTimerRef.current) return;
+    const dx = Math.abs(e.clientX - startPosRef.current.x);
+    const dy = Math.abs(e.clientY - startPosRef.current.y);
+    if (dx > 8 || dy > 8) {
+      clearLongPress();
+    }
+  };
+
+  const handlePointerEnd = () => {
+    clearLongPress();
+  };
 
   return (
     <Reorder.Item
       value={task}
-      dragListener={dragAnywhere}
+      dragListener={useLongPressDrag ? false : dragAnywhere}
       dragControls={dragControls}
-      whileDrag={{ scale: 1.005 }}
-      className={`outline-none ${dragAnywhere ? "cursor-grab active:cursor-grabbing" : ""}`}
-      style={{ listStyleType: "none", padding: 0 }}
+      onDragEnd={() => setIsDragging(false)}
+      onPointerDown={useLongPressDrag ? handlePointerDown : undefined}
+      onPointerMove={useLongPressDrag ? handlePointerMove : undefined}
+      onPointerUp={useLongPressDrag ? handlePointerEnd : undefined}
+      onPointerCancel={useLongPressDrag ? handlePointerEnd : undefined}
+      whileDrag={{ scale: 1.015, zIndex: 20 }}
+      className={`outline-none ${
+        dragAnywhere && !isAndroid ? "cursor-grab active:cursor-grabbing" : ""
+      }`}
+      style={{
+        listStyleType: "none",
+        padding: 0,
+        touchAction: useLongPressDrag ? (isDragging ? "none" : "pan-y") : undefined,
+      }}
     >
       <TaskItem
         task={task}
@@ -47,7 +101,7 @@ function ReorderTaskItem({
         onUndo={onUndoTask}
         onDelete={onDeleteTask}
         onEdit={onEditTask}
-        dragControls={dragAnywhere ? undefined : dragControls}
+        dragControls={dragAnywhere && !isAndroid ? undefined : dragControls}
       />
     </Reorder.Item>
   );
@@ -669,6 +723,7 @@ export default function TaskBoard({
                 key={task.id}
                 task={task}
                 dragAnywhere={dragAnywhere}
+                isAndroid={isAndroid}
                 isEditing={isEditing}
                 onCompleteTask={onCompleteTask}
                 onFailTask={onFailTask}
