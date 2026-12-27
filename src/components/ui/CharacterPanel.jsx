@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Compass, Shirt, Check } from "lucide-react";
 import Link from "next/link";
@@ -19,7 +19,15 @@ export default function CharacterPanel({
 }) {
   const { user, setUserProfile, avatarState } = useAuth();
   const [quoteIdx, setQuoteIdx] = useState(0);
-  const [showGreeting, setShowGreeting] = useState(false);
+  const [showBubble, setShowBubble] = useState(false);
+  const [bubbleText, setBubbleText] = useState(CHEEZWHIZ_GREETING);
+  const bubbleTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    };
+  }, []);
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [isSavingName, setIsSavingName] = useState(false);
@@ -100,6 +108,19 @@ export default function CharacterPanel({
 
   const messages = PIP_MESSAGES[mood] || PIP_MESSAGES.idle;
   const currentMessage = messages[quoteIdx % messages.length];
+
+  const handleTapCheezWhiz = () => {
+    const line =
+      quoteIdx % 2 === 0
+        ? `"${CHEEZWHIZ_GREETING}"`
+        : currentMessage;
+    setBubbleText(line);
+    setQuoteIdx((prev) => prev + 1);
+    setShowBubble(true);
+    speakCheezWhiz(CHEEZWHIZ_GREETING);
+    if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    bubbleTimerRef.current = setTimeout(() => setShowBubble(false), 5000);
+  };
 
   const stats = userProfile?.stats || {};
   const attributes = [
@@ -258,26 +279,32 @@ export default function CharacterPanel({
         </div>
       </div>
 
-      {/* Compact Wizard Guide Card (shorter, placed below Hero card) */}
-      <button
-        type="button"
-        onClick={() => {
-          setQuoteIdx((prev) => prev + 1);
-          setShowGreeting(true);
-          speakCheezWhiz(CHEEZWHIZ_GREETING);
-          setTimeout(() => setShowGreeting(false), 4500);
-        }}
-        title="Tap CheezWhiz to speak"
-        className="surface-card px-4 py-3 flex items-center gap-3 text-left hover:border-line-strong transition-colors cursor-pointer"
-      >
-        <PipMascot mood={mood} size={56} className="shrink-0" />
-        <div className="min-w-0">
-          <span className="text-[11px] font-medium text-accent block">CheezWhiz</span>
-          <span className="text-xs leading-snug text-text-secondary block mt-0.5">
-            {showGreeting ? `"${CHEEZWHIZ_GREETING}"` : currentMessage}
-          </span>
-        </div>
-      </button>
+      {/* Floating CheezWhiz Companion (bottom-left offset on Web desktop so FocusTimer moves up) */}
+      <div className="fixed bottom-5 left-5 z-40 hidden lg:flex items-end gap-2.5 pointer-events-none">
+        <button
+          type="button"
+          onClick={handleTapCheezWhiz}
+          title="Tap CheezWhiz to speak"
+          aria-label="Tap CheezWhiz to speak"
+          className="pointer-events-auto cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded-full"
+        >
+          <PipMascot mood={mood} size={62} />
+        </button>
+
+        {showBubble && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto surface-card border-line-strong px-3.5 py-2.5 max-w-[230px] shadow-xl mb-3"
+          >
+            <span className="text-[11px] font-medium text-accent block">CheezWhiz</span>
+            <span className="text-xs leading-snug text-text-secondary block mt-0.5">
+              {bubbleText}
+            </span>
+          </motion.div>
+        )}
+      </div>
     </section>
   );
 }
