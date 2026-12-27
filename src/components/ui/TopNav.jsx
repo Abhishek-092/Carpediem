@@ -28,10 +28,13 @@ import {
   sendLocalNotification,
 } from "@/lib/notifications";
 import { isHapticsEnabled, setHapticsEnabled, haptics } from "@/lib/haptics";
+import { useIsAndroidApp } from "@/lib/platform";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { usePathname } from "next/navigation";
 import { updateUserSettings, exportAllData, importAllData, resetAllLocalData } from "@/lib/db";
+
+const normalizePath = (p) => (p ? p.replace(/\/+$/, "") || "/" : "/");
 
 const NAV_ITEMS = [
   { href: "/", label: "Today", icon: Home },
@@ -45,6 +48,8 @@ const NAV_ITEMS = [
 export default function TopNav() {
   const { user, userProfile, setUserProfile, storageMode, reloadLocalData } = useAuth();
   const pathname = usePathname();
+  const isAndroid = useIsAndroidApp();
+  const currentPath = normalizePath(pathname);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [newName, setNewName] = useState("");
@@ -181,6 +186,8 @@ export default function TopNav() {
 
   return (
     <>
+      {/* Web-only Top Navbar (completely hidden on Android APK so screens start cleanly at content) */}
+      {!isAndroid && (
       <header className="w-full surface-card px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
         <Link href="/" className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity">
           <img
@@ -198,7 +205,7 @@ export default function TopNav() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1" aria-label="Primary navigation">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+            const active = currentPath === normalizePath(href);
             return (
               <Link
                 key={href}
@@ -243,14 +250,18 @@ export default function TopNav() {
           </button>
         </div>
       </header>
+      )}
 
       {/* Mobile Bottom Dock: solid high-contrast surface (no expensive backdrop-blur overdraw) */}
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#17191E] border-t border-line px-2 pt-2 pb-safe flex justify-around items-center"
       >
-        {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[4], NAV_ITEMS[5], NAV_ITEMS[2]].map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+        {(isAndroid
+          ? [NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[4], NAV_ITEMS[2]]
+          : [NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[4], NAV_ITEMS[5], NAV_ITEMS[2]]
+        ).map(({ href, label, icon: Icon }) => {
+          const active = currentPath === normalizePath(href);
           return (
             <Link
               key={href}
@@ -259,11 +270,29 @@ export default function TopNav() {
                 active ? "text-accent" : "text-text-muted hover:text-text-main"
               }`}
             >
-              <Icon size={18} strokeWidth={1.7} />
-              <span className="text-[11px] font-medium mt-1">{label}</span>
+              <Icon size={18} strokeWidth={active ? 2 : 1.7} />
+              <span className={`text-[11px] mt-1 ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
             </Link>
           );
         })}
+
+        {/* Android-only Settings button in the bottom-right corner */}
+        {isAndroid && (
+          <button
+            type="button"
+            onClick={() => {
+              setNewName(userProfile?.name || (user?.displayName ? user.displayName.split(" ")[0] : "") || "");
+              setIsSettingsOpen(true);
+            }}
+            aria-label="Settings"
+            className={`flex flex-col items-center justify-center min-w-[56px] min-h-[44px] rounded-lg px-2 py-1 transition-colors cursor-pointer ${
+              isSettingsOpen ? "text-accent" : "text-text-muted hover:text-text-main"
+            }`}
+          >
+            <Settings size={18} strokeWidth={isSettingsOpen ? 2 : 1.7} />
+            <span className={`text-[11px] mt-1 ${isSettingsOpen ? "font-semibold" : "font-medium"}`}>Settings</span>
+          </button>
+        )}
       </nav>
 
       {/* Spacious, Calm Settings Modal */}
