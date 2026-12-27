@@ -13,7 +13,12 @@ import {
   Upload,
   Trash2,
   Bug,
+  Sun,
+  Moon,
+  MonitorSmartphone,
 } from "lucide-react";
+import { useIsAndroidApp } from "@/lib/platform";
+import { getSavedTheme, setThemePreference } from "@/lib/theme";
 import {
   getNotificationSupport,
   getNotificationPrefs,
@@ -27,6 +32,8 @@ import { updateUserSettings, exportAllData, importAllData, resetAllLocalData } f
 
 export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isPage = false }) {
   const { user, userProfile, setUserProfile, reloadLocalData, storageMode } = useAuth();
+  const isAndroid = useIsAndroidApp();
+  const [themePref, setThemePref] = useState("system");
   const [searchQuery, setSearchQuery] = useState("");
   const [isEditingName, setIsEditingName] = useState(false);
   const [newName, setNewName] = useState(
@@ -45,6 +52,7 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
     setNotifPerm(getNotificationSupport());
     setNotifPrefs(getNotificationPrefs());
     setHapticsOn(isHapticsEnabled());
+    setThemePref(getSavedTheme());
   }, []);
 
   useEffect(() => {
@@ -184,6 +192,45 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
       </div>
 
       <div className={isPage ? "space-y-4 pt-2" : "flex-1 overflow-y-auto custom-scrollbar px-5 py-3 space-y-4"}>
+        {isAndroid && matchesSearch("Theme appearance dark light system mode", "color display") && (
+          <div className="flex flex-col gap-2 pb-4 border-b border-line">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-text-main">Theme</span>
+              <span className="text-xs font-mono text-accent capitalize">{themePref}</span>
+            </div>
+            <p className="text-xs text-text-muted">
+              Defaults to your device theme. Switch to light or dark anytime.
+            </p>
+            <div className="grid grid-cols-3 gap-2 mt-1">
+              {[
+                { id: "system", label: "System", Icon: MonitorSmartphone },
+                { id: "light", label: "Light", Icon: Sun },
+                { id: "dark", label: "Dark", Icon: Moon },
+              ].map(({ id, label, Icon }) => {
+                const active = themePref === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setThemePref(id);
+                      setThemePreference(id);
+                    }}
+                    className={`rounded-lg border px-2.5 py-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer min-h-[54px] ${
+                      active
+                        ? "border-accent/55 bg-accent-soft text-accent font-semibold"
+                        : "border-line bg-surface-dim text-text-secondary hover:border-line-strong"
+                    }`}
+                  >
+                    <Icon size={16} strokeWidth={active ? 2 : 1.7} />
+                    <span className="text-xs">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {matchesSearch("Display name", "name profile traveler") && (
           <SettingRow label="Display name" description="How CheezWhiz greets you across the app">
             {isEditingName ? (
