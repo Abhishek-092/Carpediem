@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useIsAndroidApp } from "@/lib/platform";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
 import { usePathname } from "next/navigation";
 import SettingsPanel from "./SettingsPanel";
 
@@ -30,15 +29,12 @@ const NAV_ITEMS = [
 ];
 
 export default function TopNav() {
-  const { user, userProfile } = useAuth();
   const pathname = usePathname();
   const currentPath = normalizePath(pathname);
   const isAndroid = useIsAndroidApp();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const brandName = userProfile?.replaceProtocolName
-    ? `${userProfile?.name || (user?.displayName ? user.displayName.split(" ")[0] : "My")}'s CarpeDiem`
-    : "CarpeDiem";
+  const brandName = "CarpeDiem";
 
   return (
     <>
