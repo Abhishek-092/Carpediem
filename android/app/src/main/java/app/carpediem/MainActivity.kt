@@ -18,6 +18,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.View
+import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -164,19 +165,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Respect Android system bar & cutout insets with comfortable top breathing room
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+        // Wrap WebView in a FrameLayout so system bar & cutout padding physically offsets
+        // the WebView below the notification bar on all pages (WebView ignores self-padding).
+        val container = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#131417"))
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.ime()
             )
-            val extraTop = (10 * resources.displayMetrics.density).toInt()
+            val extraTop = (12 * resources.displayMetrics.density).toInt()
             v.setPadding(bars.left, bars.top + extraTop, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
 
-        setContentView(webView)
+        setContentView(container)
+        ViewCompat.requestApplyInsets(container)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

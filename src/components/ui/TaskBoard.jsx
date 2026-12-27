@@ -376,7 +376,9 @@ export default function TaskBoard({
             <button
               type="button"
               onClick={() => onOpenAddTaskModal && onOpenAddTaskModal(activeTab)}
-              className="btn-primary !px-3 !py-2 sm:!py-1.5 !text-xs min-h-[40px] sm:min-h-0 whitespace-nowrap"
+              className={`btn-primary !px-3 !py-2 sm:!py-1.5 !text-xs min-h-[40px] sm:min-h-0 whitespace-nowrap ${
+                isAndroid ? "order-2" : ""
+              }`}
             >
               <Plus size={14} strokeWidth={2} />
               <span>{activeTab === "deadlines" ? "Add deadline" : "New quest"}</span>
@@ -385,6 +387,8 @@ export default function TaskBoard({
               type="button"
               onClick={() => setIsEditing(!isEditing)}
               className={`w-10 h-10 sm:w-8 sm:h-8 rounded-lg inline-flex items-center justify-center border transition-colors cursor-pointer ${
+                isAndroid ? "order-1" : ""
+              } ${
                 isEditing
                   ? "border-accent/50 bg-accent-soft text-accent"
                   : "border-line bg-surface-dim text-text-muted hover:text-text-main hover:border-line-strong"
