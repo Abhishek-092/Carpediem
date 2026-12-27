@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { getSystemDate } from "@/lib/db";
-import { TAG_COLORS, getQuestTierForXP, isExtraTag } from "@/lib/constants";
+import { TAG_COLORS, TAG_BADGE_STYLES, getQuestTierForXP, isExtraTag } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
 import { useIsAndroidApp } from "@/lib/platform";
 
@@ -347,18 +347,22 @@ export default function TaskItem({
                   <span
                     key={idx}
                     title="Schedule quest for next cycle"
-                    className="inline-flex items-center -skew-x-12 rounded-[3px] px-2 py-0.5 text-[11px] font-semibold border bg-emerald-500/10 text-emerald-300 border-emerald-500/40"
+                    style={TAG_BADGE_STYLES.extra}
+                    className="inline-flex items-center -skew-x-12 rounded-[3px] px-2 py-0.5 text-[11px] font-semibold border"
                   >
                     <span className="skew-x-12">Extra</span>
                   </span>
                 );
               }
-              const colorClass =
-                TAG_COLORS[key] || "text-text-secondary border-line bg-surface-dim";
+              const badgeStyle = TAG_BADGE_STYLES[key];
+              const colorClass = badgeStyle
+                ? ""
+                : TAG_COLORS[key] || "text-text-secondary border-line bg-surface-dim";
               return (
                 <span
                   key={idx}
-                  className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium border capitalize ${colorClass}`}
+                  style={badgeStyle}
+                  className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold border capitalize ${colorClass}`}
                 >
                   {tag}
                 </span>
