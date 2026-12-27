@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { registerServiceWorker } from "@/lib/notifications";
-import { isAndroidApp } from "@/lib/platform";
 import { getSavedTheme, applyTheme } from "@/lib/theme";
 
 const GOOGLE_FONTS_HREF =
@@ -12,19 +11,17 @@ export default function ServiceWorkerRegistrar() {
   useEffect(() => {
     registerServiceWorker();
 
-    // Android-only: sync theme with device preference on launch & when system theme changes
+    // Sync theme with saved preference (Android defaults to system; Web defaults to dark)
     let cleanupTheme;
-    if (isAndroidApp()) {
-      applyTheme(getSavedTheme());
-      if (typeof window.matchMedia === "function") {
-        const mq = window.matchMedia("(prefers-color-scheme: dark)");
-        const onChange = () => {
-          if (getSavedTheme() === "system") applyTheme("system");
-        };
-        if (mq.addEventListener) {
-          mq.addEventListener("change", onChange);
-          cleanupTheme = () => mq.removeEventListener("change", onChange);
-        }
+    applyTheme(getSavedTheme());
+    if (typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onChange = () => {
+        if (getSavedTheme() === "system") applyTheme("system");
+      };
+      if (mq.addEventListener) {
+        mq.addEventListener("change", onChange);
+        cleanupTheme = () => mq.removeEventListener("change", onChange);
       }
     }
 
