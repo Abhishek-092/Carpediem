@@ -156,7 +156,7 @@ export default function InventoryPage() {
               <div>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-main mb-2"
+                  className="hidden md:inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-main mb-2"
                 >
                   <ArrowLeft size={13} />
                   <span>Back to today</span>
