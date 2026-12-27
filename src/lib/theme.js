@@ -1,20 +1,30 @@
 "use client";
 
+import { isAndroidApp } from "./platform";
+
 export const THEME_STORAGE_KEY = "carpediem-theme";
 
 /**
+ * Default theme preference:
+ * - Android APK: "system" (follows device dark/light mode)
+ * - Web: "dark"
+ */
+export function getDefaultTheme() {
+  return isAndroidApp() ? "system" : "dark";
+}
+
+/**
  * Reads saved theme preference ("system" | "light" | "dark").
- * Defaults to "system" so the app follows the device's appearance.
  */
 export function getSavedTheme() {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "dark";
   try {
     const val = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (val === "light" || val === "dark" || val === "system") return val;
   } catch {
     // Ignore storage errors
   }
-  return "system";
+  return getDefaultTheme();
 }
 
 /**
