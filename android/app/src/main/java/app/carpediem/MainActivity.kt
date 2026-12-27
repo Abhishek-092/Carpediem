@@ -164,10 +164,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Respect Android system bar insets cleanly (no clipped header or bottom dock)
+        // Respect Android system bar & cutout insets with comfortable top breathing room
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            val extraTop = (10 * resources.displayMetrics.density).toInt()
+            v.setPadding(bars.left, bars.top + extraTop, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
 
