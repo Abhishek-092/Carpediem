@@ -17,6 +17,7 @@ import {
 import { getSystemDate } from "@/lib/db";
 import { TAG_COLORS, getQuestTierForXP, isExtraTag } from "@/lib/constants";
 import { useAuth } from "@/context/AuthContext";
+import { useIsAndroidApp } from "@/lib/platform";
 
 export default function TaskItem({
   task,
@@ -29,6 +30,7 @@ export default function TaskItem({
   isEditing = false,
 }) {
   const { userProfile } = useAuth();
+  const isAndroid = useIsAndroidApp();
   const reducedMotion = useReducedMotion();
   const [sparkKey, setSparkKey] = useState(0);
 
@@ -371,7 +373,11 @@ export default function TaskItem({
       </div>
 
       {/* Right Side XP + Quiet Hover Actions (clean full-width footer row on mobile) */}
-      <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pl-11 sm:pl-0 pt-1 sm:pt-0 border-t border-line/50 sm:border-t-0">
+      <div
+        className={`flex items-center justify-between sm:justify-end gap-2 shrink-0 pl-11 sm:pl-0 pt-1 sm:pt-0 ${
+          isAndroid ? "" : "border-t border-line/50 sm:border-t-0"
+        }`}
+      >
         <span
           className={`font-mono text-xs tabular-nums whitespace-nowrap ${
             isDone ? "text-sage" : isSkipped ? "text-text-muted" : "text-text-secondary"
