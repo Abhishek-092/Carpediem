@@ -13,11 +13,7 @@ import {
   Upload,
   Trash2,
   Bug,
-  Sun,
-  Moon,
-  MonitorSmartphone,
 } from "lucide-react";
-import { useIsAndroidApp } from "@/lib/platform";
 import { getSavedTheme, setThemePreference } from "@/lib/theme";
 import {
   getNotificationSupport,
@@ -32,7 +28,6 @@ import { updateUserSettings, exportAllData, importAllData, resetAllLocalData } f
 
 export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isPage = false }) {
   const { user, userProfile, setUserProfile, reloadLocalData, storageMode } = useAuth();
-  const isAndroid = useIsAndroidApp();
   const [themePref, setThemePref] = useState("system");
   const [searchQuery, setSearchQuery] = useState("");
   const [isEditingName, setIsEditingName] = useState(false);
@@ -191,48 +186,9 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
         </div>
       </div>
 
+      {/* Settings ordered by importance: Identity -> Core Mechanics -> Reminders -> Schedule & Theme -> Comfort -> Quest Tweaks -> Backup & Support */}
       <div className={isPage ? "space-y-4 pt-2" : "flex-1 overflow-y-auto custom-scrollbar px-5 py-3 space-y-4"}>
-        {matchesSearch("Theme appearance dark light system mode", "color display") && (
-          <div className="flex flex-col gap-2 pb-4 border-b border-line">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-text-main">Theme</span>
-              <span className="text-xs font-mono text-accent capitalize">{themePref}</span>
-            </div>
-            <p className="text-xs text-text-muted">
-              {isAndroid
-                ? "Follows your device theme by default. Switch anytime."
-                : "Dark mode by default. Switch to light or system anytime."}
-            </p>
-            <div className="grid grid-cols-3 gap-2 mt-1">
-              {[
-                { id: "system", label: "System", Icon: MonitorSmartphone },
-                { id: "light", label: "Light", Icon: Sun },
-                { id: "dark", label: "Dark", Icon: Moon },
-              ].map(({ id, label, Icon }) => {
-                const active = themePref === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setThemePref(id);
-                      setThemePreference(id);
-                    }}
-                    className={`rounded-lg border px-2.5 py-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer min-h-[54px] ${
-                      active
-                        ? "border-accent/55 bg-accent-soft text-accent font-semibold"
-                        : "border-line bg-surface-dim text-text-secondary hover:border-line-strong"
-                    }`}
-                  >
-                    <Icon size={16} strokeWidth={active ? 2 : 1.7} />
-                    <span className="text-xs">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
+        {/* 1. Display name */}
         {matchesSearch("Display name", "name profile traveler") && (
           <SettingRow label="Display name" description="How CheezWhiz greets you across the app">
             {isEditingName ? (
@@ -267,6 +223,7 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           </SettingRow>
         )}
 
+        {/* 2. Accountability mode */}
         {matchesSearch("Accountability mode", "difficulty penalty gentle balanced focused") && (
           <div className="flex flex-col gap-2 pb-4 border-b border-line">
             <div className="flex items-center justify-between">
@@ -309,69 +266,7 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           </div>
         )}
 
-        {matchesSearch("Week starts on", "monday sunday weekly") && (
-          <SettingRow label="Week starts on" description="Used to reset weekly quests">
-            <select
-              value={userProfile?.weekStart !== undefined ? userProfile.weekStart : 1}
-              onChange={(e) => updateSettingValue("weekStart", Number(e.target.value))}
-              className="bg-surface-dim border border-line-strong rounded-lg px-2.5 py-1.5 text-xs text-text-main outline-none focus:border-accent/50 cursor-pointer"
-            >
-              <option value={1}>Monday</option>
-              <option value={2}>Tuesday</option>
-              <option value={3}>Wednesday</option>
-              <option value={4}>Thursday</option>
-              <option value={5}>Friday</option>
-              <option value={6}>Saturday</option>
-              <option value={0}>Sunday</option>
-            </select>
-          </SettingRow>
-        )}
-
-        {matchesSearch("Gentle check-in on return", "review modal welcome back") && (
-          <SettingToggle
-            label="Gentle return check-in"
-            description="Offer a calm reset when returning after missed days"
-            checked={userProfile?.taskReview !== false}
-            onToggle={() => toggleSetting("taskReview")}
-          />
-        )}
-
-        {matchesSearch("Allow undo on tasks", "clumsy hands revert") && (
-          <SettingToggle
-            label="Show undo button"
-            description="Let you quickly revert completed or skipped quests"
-            checked={!!userProfile?.clumsyHands}
-            onToggle={() => toggleSetting("clumsyHands")}
-          />
-        )}
-
-        {matchesSearch("Hide completed instantly", "remove completed tasks") && (
-          <SettingToggle
-            label="Hide completed right away"
-            description="Keep the active list extra minimal"
-            checked={!!userProfile?.removeCompletedInstantly}
-            onToggle={() => toggleSetting("removeCompletedInstantly")}
-          />
-        )}
-
-        {matchesSearch("Drag anywhere", "reorder tasks") && (
-          <SettingToggle
-            label="Drag quests anywhere"
-            description="Long-press a quest on Android, or drag anywhere on desktop"
-            checked={userProfile?.dragAnywhere !== false}
-            onToggle={() => updateSettingValue("dragAnywhere", !(userProfile?.dragAnywhere !== false))}
-          />
-        )}
-
-        {matchesSearch("Custom rewards per quest", "xp gold slider") && (
-          <SettingToggle
-            label="Custom quest rewards"
-            description="Show fine-grained XP and coin controls when adding quests"
-            checked={!!userProfile?.customiseTaskRewards}
-            onToggle={() => toggleSetting("customiseTaskRewards")}
-          />
-        )}
-
+        {/* 3. Daily reminders */}
         {matchesSearch("Notifications reminders push alerts", "morning evening cheezwhiz") && (
           <div className="pb-4 border-b border-line flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
@@ -466,6 +361,56 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           </div>
         )}
 
+        {/* 4. Week starts on */}
+        {matchesSearch("Week starts on", "monday sunday weekly") && (
+          <SettingRow label="Week starts on" description="Used to reset weekly quests">
+            <select
+              value={userProfile?.weekStart !== undefined ? userProfile.weekStart : 1}
+              onChange={(e) => updateSettingValue("weekStart", Number(e.target.value))}
+              className="bg-surface-dim border border-line-strong rounded-lg px-2.5 py-1.5 text-xs text-text-main outline-none focus:border-accent/50 cursor-pointer"
+            >
+              <option value={1}>Monday</option>
+              <option value={2}>Tuesday</option>
+              <option value={3}>Wednesday</option>
+              <option value={4}>Thursday</option>
+              <option value={5}>Friday</option>
+              <option value={6}>Saturday</option>
+              <option value={0}>Sunday</option>
+            </select>
+          </SettingRow>
+        )}
+
+        {/* 5. Theme (compact row right after Week starts on, matching other dropdown settings) */}
+        {matchesSearch("Theme appearance dark light system mode", "color display") && (
+          <SettingRow label="Theme" description="Choose light, dark, or match your device">
+            <select
+              aria-label="Theme"
+              value={themePref}
+              onChange={(e) => {
+                const next = e.target.value;
+                setThemePref(next);
+                setThemePreference(next);
+              }}
+              className="bg-surface-dim border border-line-strong rounded-lg px-2.5 py-1.5 text-xs text-text-main outline-none focus:border-accent/50 cursor-pointer"
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </SettingRow>
+        )}
+
+        {/* 6. Gentle return check-in */}
+        {matchesSearch("Gentle check-in on return", "review modal welcome back") && (
+          <SettingToggle
+            label="Gentle return check-in"
+            description="Offer a calm reset when returning after missed days"
+            checked={userProfile?.taskReview !== false}
+            onToggle={() => toggleSetting("taskReview")}
+          />
+        )}
+
+        {/* 7. Haptic feedback */}
         {matchesSearch("Haptic feedback vibration android", "touch") && (
           <SettingToggle
             label="Haptic feedback"
@@ -480,6 +425,47 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           />
         )}
 
+        {/* 8. Drag quests anywhere */}
+        {matchesSearch("Drag anywhere", "reorder tasks") && (
+          <SettingToggle
+            label="Drag quests anywhere"
+            description="Long-press a quest on Android, or drag anywhere on desktop"
+            checked={userProfile?.dragAnywhere !== false}
+            onToggle={() => updateSettingValue("dragAnywhere", !(userProfile?.dragAnywhere !== false))}
+          />
+        )}
+
+        {/* 9. Show undo button */}
+        {matchesSearch("Allow undo on tasks", "clumsy hands revert") && (
+          <SettingToggle
+            label="Show undo button"
+            description="Let you quickly revert completed or skipped quests"
+            checked={!!userProfile?.clumsyHands}
+            onToggle={() => toggleSetting("clumsyHands")}
+          />
+        )}
+
+        {/* 10. Hide completed right away */}
+        {matchesSearch("Hide completed instantly", "remove completed tasks") && (
+          <SettingToggle
+            label="Hide completed right away"
+            description="Keep the active list extra minimal"
+            checked={!!userProfile?.removeCompletedInstantly}
+            onToggle={() => toggleSetting("removeCompletedInstantly")}
+          />
+        )}
+
+        {/* 11. Custom quest rewards */}
+        {matchesSearch("Custom rewards per quest", "xp gold slider") && (
+          <SettingToggle
+            label="Custom quest rewards"
+            description="Show fine-grained XP and coin controls when adding quests"
+            checked={!!userProfile?.customiseTaskRewards}
+            onToggle={() => toggleSetting("customiseTaskRewards")}
+          />
+        )}
+
+        {/* 12. Local storage & backup */}
         {matchesSearch("Storage backup export import json offline local reset", "data file device") && (
           <div className="pb-4 border-b border-line flex flex-col gap-3">
             <div>
@@ -553,7 +539,7 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           </div>
         )}
 
-        {/* Subtle Support & Bug Report link tucked inside Settings */}
+        {/* 13. Subtle Support & Bug Report link */}
         {matchesSearch("Report a bug contact developer email support feedback", "issue mail github") && (
           <div className="pt-2 border-t border-line/60">
             <Link
