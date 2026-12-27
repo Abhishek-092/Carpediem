@@ -14,7 +14,7 @@ import {
   getEquipmentById,
   getEquipmentBonuses,
 } from "@/lib/equipment";
-import { ArrowLeft, Shirt, Check } from "lucide-react";
+import { ArrowLeft, Shirt, Check, Briefcase, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 
 import dynamic from "next/dynamic";
@@ -23,6 +23,7 @@ import TopNav from "@/components/ui/TopNav";
 import HeroAvatar from "@/components/ui/HeroAvatar";
 import AchievementMedal from "@/components/ui/AchievementMedal";
 import { haptics } from "@/lib/haptics";
+import { useIsAndroidApp } from "@/lib/platform";
 
 const StatRadarChart = dynamic(() => import("@/components/ui/RadarChart"), {
   ssr: false,
@@ -35,7 +36,9 @@ const StatRadarChart = dynamic(() => import("@/components/ui/RadarChart"), {
 
 export default function ProfilePage() {
   const { user, userProfile, setUserProfile, loading, loginWithGoogle } = useAuth();
+  const isAndroid = useIsAndroidApp();
   const [dataLoading, setDataLoading] = useState(() => !userProfile);
+  const [pathExpanded, setPathExpanded] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -107,6 +110,150 @@ export default function ProfilePage() {
     personality: userProfile?.stats?.personality || 0,
   };
   const unlocked = userProfile?.achievements || [];
+
+  if (isAndroid) {
+    return (
+      <div className="min-h-[100dvh] bg-background text-text-main pb-24">
+        <TopNav />
+        <main className="mx-auto max-w-[600px] px-4 pt-3 flex flex-col gap-4">
+          {/* Top: Avatar + Name/Tier + Open Wardrobe & Open Inventory */}
+          <section className="surface-card p-4 flex flex-col items-center text-center gap-3">
+            <div className="rounded-2xl bg-surface-dim border border-line p-2.5">
+              <HeroAvatar level={level} equippedGear={equippedGear} heroPath={heroPath} size={136} />
+            </div>
+            <div>
+              <h1 className="font-heading text-lg font-semibold text-text-main">
+                {userProfile?.name || (user?.displayName ? user.displayName.split(" ")[0] : "Traveler")}
+              </h1>
+              <p className="text-xs text-text-secondary mt-0.5">
+                {getHeroPathLabel(heroPath)} · Tier {currentTier.tier} {currentTier.title} · Lv {level}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 w-full">
+              <Link href="/inventory" className="btn-secondary !py-2.5 !px-3 !text-xs min-h-[42px]">
+                <Shirt size={14} className="text-accent" />
+                <span>Open wardrobe</span>
+              </Link>
+              <Link href="/inventory" className="btn-secondary !py-2.5 !px-3 !text-xs min-h-[42px]">
+                <Briefcase size={14} className="text-secondary" />
+                <span>Open inventory</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Attributes right below avatar */}
+          <section className="surface-card p-4">
+            <h2 className="font-heading text-sm font-semibold text-text-main mb-3">
+              Attributes
+            </h2>
+            <div className="h-[210px] mb-3">
+              <StatRadarChart stats={stats} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(stats).map(([key, value]) => (
+                <div
+                  key={key}
+                  className="rounded-lg bg-surface-dim border border-line px-3 py-2 flex items-center justify-between text-xs"
+                >
+                  <span className="text-text-secondary">{ATTRIBUTE_LABELS[key] || key}</span>
+                  <span className="font-mono font-medium text-text-main tabular-nums">{value}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Collapsible Hero Path showing only Selected Path & Current Evolution until expanded */}
+          <section className="surface-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setPathExpanded((prev) => !prev)}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <div className="min-w-0 grid grid-cols-2 gap-3 flex-1">
+                <div className="min-w-0">
+                  <div className="text-[11px] text-text-muted">Selected hero path</div>
+                  <div className="text-sm font-semibold text-text-main truncate">
+                    {getHeroPathLabel(heroPath)}
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] text-text-muted">Current evolution</div>
+                  <div className="text-sm font-semibold text-accent truncate">
+                    {currentTier.title}
+                  </div>
+                </div>
+              </div>
+              {pathExpanded ? (
+                <ChevronUp size={16} className="text-text-muted shrink-0" />
+              ) : (
+                <ChevronDown size={16} className="text-text-muted shrink-0" />
+              )}
+            </button>
+
+            {pathExpanded && (
+              <div className="px-4 pb-4 pt-1 border-t border-line flex flex-col gap-2">
+                {HERO_PATHS.map((p) => {
+                  const active = heroPath === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectPath(p.id);
+                        setPathExpanded(false);
+                      }}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                        active
+                          ? "border-accent/55 bg-accent-soft"
+                          : "border-line bg-surface-dim hover:border-line-strong"
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs font-semibold text-text-main">{p.label}</div>
+                        <div className="text-[11px] text-text-muted">{p.weaponHint}</div>
+                      </div>
+                      {active && <Check size={14} className="text-accent shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Single-line Character Evolution */}
+          <section className="surface-card p-4">
+            <h2 className="font-heading text-sm font-semibold text-text-main mb-2.5">
+              Character evolution
+            </h2>
+            <div className="flex items-center justify-between gap-1 overflow-x-auto pb-0.5">
+              {pathTiers.map((t, idx) => {
+                const unlockedTier = level >= t.minLevel;
+                const isCurrent = currentTier.tier === t.tier;
+                return (
+                  <div key={t.tier} className="flex items-center gap-1 shrink-0">
+                    <span
+                      className={`text-[11px] whitespace-nowrap px-1.5 py-1 rounded-md border ${
+                        isCurrent
+                          ? "text-accent font-semibold border-accent/50 bg-accent-soft"
+                          : unlockedTier
+                            ? "text-text-main border-line-strong bg-surface-dim"
+                            : "text-text-muted border-line bg-surface-dim opacity-55"
+                      }`}
+                    >
+                      {t.title}
+                    </span>
+                    {idx < pathTiers.length - 1 && (
+                      <span className="text-text-muted text-[10px]">›</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <DashboardLayout>
