@@ -104,7 +104,7 @@ export default function TopNav() {
       {/* Mobile Bottom Dock: solid high-contrast surface (no expensive backdrop-blur overdraw) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#17191E] border-t border-line px-2 pt-2 pb-safe flex justify-around items-center"
+        className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-surface-dim border-t border-line px-2 pt-2 pb-safe flex justify-around items-center"
       >
         {(isAndroid
           ? [NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[4], NAV_ITEMS[2]]
