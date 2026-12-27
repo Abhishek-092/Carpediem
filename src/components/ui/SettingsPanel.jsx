@@ -278,15 +278,6 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
           </SettingRow>
         )}
 
-        {matchesSearch("Personalize header", "replace name header almanac") && (
-          <SettingToggle
-            label="Personalize header"
-            description="Show your name in the top bar"
-            checked={!!userProfile?.replaceProtocolName}
-            onToggle={() => toggleSetting("replaceProtocolName")}
-          />
-        )}
-
         {matchesSearch("Gentle check-in on return", "review modal welcome back") && (
           <SettingToggle
             label="Gentle return check-in"
@@ -317,9 +308,9 @@ export default function SettingsPanel({ onNavigate, autoFocusSearch = false, isP
         {matchesSearch("Drag anywhere", "reorder tasks") && (
           <SettingToggle
             label="Drag quests anywhere"
-            description="Reorder by dragging any part of a quest card"
-            checked={!!userProfile?.dragAnywhere}
-            onToggle={() => toggleSetting("dragAnywhere")}
+            description="Long-press a quest on Android, or drag anywhere on desktop"
+            checked={userProfile?.dragAnywhere !== false}
+            onToggle={() => updateSettingValue("dragAnywhere", !(userProfile?.dragAnywhere !== false))}
           />
         )}
 
