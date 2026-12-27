@@ -7,6 +7,7 @@ import TaskItem from "./TaskItem";
 import PipMascot from "./PipMascot";
 import WeeklyRhythm from "./WeeklyRhythm";
 import { useAuth } from "@/context/AuthContext";
+import { useIsAndroidApp } from "@/lib/platform";
 import {
   updateUserSettings,
   getSystemDate,
@@ -72,6 +73,7 @@ export default function TaskBoard({
   onActiveTabChange,
 }) {
   const { user, userProfile, setUserProfile } = useAuth();
+  const isAndroid = useIsAndroidApp();
   const [tabs, setTabs] = useState(DEFAULT_TABS);
   const [activeTab, setActiveTab] = useState("daily");
   const [quickTitle, setQuickTitle] = useState("");
@@ -633,8 +635,8 @@ export default function TaskBoard({
       >
         {sortedTasks.length === 0 ? (
           <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center py-8 px-4">
-            <PipMascot mood="idle" size={88} />
-            <h3 className="font-heading text-base font-medium text-text-main mt-3">
+            {!isAndroid && <PipMascot mood="idle" size={88} />}
+            <h3 className={`font-heading text-base font-medium text-text-main ${isAndroid ? "" : "mt-3"}`}>
               Nothing on the {displayTabLabel(activeTab).toLowerCase()} board yet
             </h3>
             <p className="text-sm text-text-muted mt-1 max-w-sm">
