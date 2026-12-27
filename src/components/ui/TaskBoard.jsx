@@ -16,7 +16,7 @@ import {
   parseFirestoreDate,
   getCustomIntervalBoundaries,
 } from "@/lib/db";
-import { DEFAULT_TABS, TAB_LABELS, QUEST_TIERS, TAG_COLORS, inferTagsFromTitle } from "@/lib/constants";
+import { DEFAULT_TABS, TAB_LABELS, QUEST_TIERS, TAG_COLORS, TAG_BADGE_STYLES, inferTagsFromTitle } from "@/lib/constants";
 import { getGoldForXp, getPearlsForXp } from "@/lib/db";
 
 function ReorderTaskItem({
@@ -648,17 +648,22 @@ export default function TaskBoard({
               <span className="text-[11px] text-text-muted">Effort & reward:</span>
               {detectedTags.length > 0 && (
                 <div className="flex items-center gap-1">
-                  {detectedTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium border capitalize ${
-                        TAG_COLORS[tag] || "text-text-secondary border-line bg-surface-dim"
-                      }`}
-                      title="Auto-assigned attribute from quest title"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                  {detectedTags.map((tag) => {
+                    const key = tag.toLowerCase().trim();
+                    const badgeStyle = TAG_BADGE_STYLES[key];
+                    return (
+                      <span
+                        key={tag}
+                        style={badgeStyle}
+                        className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold border capitalize ${
+                          badgeStyle ? "" : TAG_COLORS[tag] || "text-text-secondary border-line bg-surface-dim"
+                        }`}
+                        title="Auto-assigned attribute from quest title"
+                      >
+                        {tag}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
             </div>
