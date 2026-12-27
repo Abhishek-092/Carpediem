@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
@@ -34,6 +35,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -42,6 +44,7 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var rootContainer: FrameLayout
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val ioExecutor = Executors.newSingleThreadExecutor()
 
@@ -167,8 +170,9 @@ class MainActivity : AppCompatActivity() {
 
         // Wrap WebView in a FrameLayout so system bar & cutout padding physically offsets
         // the WebView below the notification bar on all pages (WebView ignores self-padding).
-        val container = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#131417"))
+        val initialDark = isDeviceDarkMode()
+        rootContainer = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor(if (initialDark) "#131417" else "#F6F4EF"))
             addView(
                 webView,
                 FrameLayout.LayoutParams(
@@ -177,8 +181,9 @@ class MainActivity : AppCompatActivity() {
                 )
             )
         }
+        applySystemBarAppearance(initialDark)
 
-        ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout() or
@@ -189,8 +194,8 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        setContentView(container)
-        ViewCompat.requestApplyInsets(container)
+        setContentView(rootContainer)
+        ViewCompat.requestApplyInsets(rootContainer)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -328,6 +333,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isDeviceDarkMode(): Boolean {
+        val nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return nightMask == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applySystemBarAppearance(isDark: Boolean) {
+        val bg = Color.parseColor(if (isDark) "#131417" else "#F6F4EF")
+        if (::rootContainer.isInitialized) {
+            rootContainer.setBackgroundColor(bg)
+        }
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(bg)
+        }
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !isDark
+        controller.isAppearanceLightNavigationBars = !isDark
+    }
+
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -343,6 +369,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class CarpeDiemBridge(private val context: Context) {
+
+        @JavascriptInterface
+        fun isSystemDarkMode(): Boolean {
+            return isDeviceDarkMode()
+        }
+
+        @JavascriptInterface
+        fun setSystemBarTheme(isDark: Boolean) {
+            runOnUiThread {
+                applySystemBarAppearance(isDark)
+            }
+        }
 
         @JavascriptInterface
         fun saveState(json: String): Boolean {
