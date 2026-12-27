@@ -46,6 +46,19 @@ export const TAG_COLORS = {
   xtra: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
 };
 
+// Inline hex badge styles for task cards & previews (immune to Tailwind purging & crisp in Dark/Light mode)
+export const TAG_BADGE_STYLES = {
+  career: { color: "#4A7FA8", borderColor: "rgba(74, 127, 168, 0.45)", backgroundColor: "rgba(74, 127, 168, 0.16)" },
+  finance: { color: "#3D9468", borderColor: "rgba(61, 148, 104, 0.45)", backgroundColor: "rgba(61, 148, 104, 0.16)" },
+  academics: { color: "#8B6CE8", borderColor: "rgba(139, 108, 232, 0.45)", backgroundColor: "rgba(139, 108, 232, 0.16)" },
+  creative: { color: "#C97E4B", borderColor: "rgba(201, 126, 75, 0.45)", backgroundColor: "rgba(201, 126, 75, 0.16)" },
+  social: { color: "#C25E74", borderColor: "rgba(194, 94, 116, 0.45)", backgroundColor: "rgba(194, 94, 116, 0.16)" },
+  fitness: { color: "#2FA162", borderColor: "rgba(47, 161, 98, 0.45)", backgroundColor: "rgba(47, 161, 98, 0.16)" },
+  mindset: { color: "#C98A1C", borderColor: "rgba(201, 138, 28, 0.48)", backgroundColor: "rgba(201, 138, 28, 0.16)" },
+  extra: { color: "#159A6C", borderColor: "rgba(21, 154, 108, 0.48)", backgroundColor: "rgba(21, 154, 108, 0.16)" },
+  xtra: { color: "#159A6C", borderColor: "rgba(21, 154, 108, 0.48)", backgroundColor: "rgba(21, 154, 108, 0.16)" },
+};
+
 // Inline color hex values so Tailwind can never purge selected tag fills
 export const TAG_SELECTED_STYLES = {
   career: { backgroundColor: "#6C94B8", color: "#0B1117", borderColor: "#A6C5E2" },
