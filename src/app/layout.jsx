@@ -114,14 +114,14 @@ const jsonLd = {
   image: `${SITE_URL}/icon-512.png`,
 };
 
-const androidThemeBootstrap = `(function(){try{if(typeof window.CarpeDiemNative==="undefined")return;var p=localStorage.getItem("carpediem-theme")||"system";var d=p==="dark"||(p==="system"&&(typeof window.CarpeDiemNative.isSystemDarkMode==="function"?window.CarpeDiemNative.isSystemDarkMode():(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)));document.documentElement.setAttribute("data-theme",d?"dark":"light");if(typeof window.CarpeDiemNative.setSystemBarTheme==="function"){window.CarpeDiemNative.setSystemBarTheme(!!d);}}catch(e){}})();`;
+const themeBootstrap = `(function(){try{var a=typeof window.CarpeDiemNative!=="undefined";var p=localStorage.getItem("carpediem-theme")||(a?"system":"dark");var d=p==="dark"||(p==="system"&&(a&&typeof window.CarpeDiemNative.isSystemDarkMode==="function"?window.CarpeDiemNative.isSystemDarkMode():(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)));document.documentElement.setAttribute("data-theme",d?"dark":"light");if(a&&typeof window.CarpeDiemNative.setSystemBarTheme==="function"){window.CarpeDiemNative.setSystemBarTheme(!!d);}}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: androidThemeBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd }}
