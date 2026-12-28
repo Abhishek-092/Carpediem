@@ -1,13 +1,11 @@
-CarpeDiem makes planning your day feel lighter and a little more fun. Instead of staring at a stressful checklist, you turn everyday tasks into simple quests, earn XP as you go, and watch your own hero grow alongside your habits.
+CarpeDiem makes planning your day feel lighter and a little more fun. Instead of staring at a stressful checklist, you turn everyday tasks into simple quests, earn XP as you go, and watch your hero grow alongside your habits.
 
-It is built for real life: if you miss a day or two, you can pick right back up without starting over from scratch. Everything stays privately on your phone and works completely offline, with no sign-ups, ads, or distractions.
+It is open-source, 100% local-first, and completely offline. Everything stays privately on your device with no sign-ups, ads, trackers, or cloud accounts. If you miss a day or two, you can pick right back up without starting over from scratch.
 
-What you can do with CarpeDiem:
-- Plan your day, week, month, or year in one simple place.
-- Turn tasks into quests and earn XP and gold as you finish them.
-- Build streaks that stay forgiving when life gets busy.
-- Create your own hero and unlock outfits and perks along the way.
-- Break big goals into smaller, manageable steps with roadmaps.
-- Use the built-in focus timer when you need quiet time to get things done.
-- Switch between light, dark, or your phone's theme anytime.
-- Keep your data private on your device, with easy backups whenever you want them.
+Key features:
+- 100% local-first and offline: Your data stays on your device, with no internet permission required on Android.
+- Flexible planning: Manage daily, weekly, monthly, and yearly quests in one place, and plan ahead with the Extra tag.
+- Balanced life tracking: Organize tasks across areas like academics, fitness, career, and personal growth.
+- Evolving RPG hero: Level up, earn rewards, and unlock outfits and perks as you finish quests.
+- Roadmaps and focus timer: Break big goals into smaller steps and stay focused with timed sessions.
+- Themes and backups: Switch between light, dark, or system theme, and export or import your progress as JSON anytime.
