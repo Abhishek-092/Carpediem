@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Bug, Mail, Copy, Check, Lightbulb, ExternalLink } from "lucide-react";
 import TopNav from "@/components/ui/TopNav";
 
-const DEVELOPER_EMAIL = "astatyncodes@gmail.com";
+const DEVELOPER_EMAIL = "carpediemdev@duck.com";
 const BUG_REPORT_URL =
   "https://github.com/Abhishek-092/Carpediem/issues/new?template=bug_report.md";
 const FEATURE_REQUEST_URL =
