@@ -22,4 +22,4 @@ A clear description of what happened and what you expected to happen.
 If applicable, add screenshots or console/terminal errors.
 
 ---
-Prefer email for private reports? Contact **astatyncodes@gmail.com**.
+Prefer email for private reports? Contact **carpediemdev@duck.com**.
