@@ -85,7 +85,7 @@ Ensure `android/local.properties` points `sdk.dir` to your local Android SDK. Th
 
 - Check existing [Issues](https://github.com/Abhishek-092/Carpediem/issues) first to avoid duplicates.
 - Use the **Bug Report** or **Feature Request** issue template and include your platform (Desktop Web, Mobile Web/PWA, or Android APK version).
-- For private bug reports or direct contact, email **astatyncodes@gmail.com**.
+- For private bug reports or direct contact, email **carpediemdev@duck.com**.
 
 ## Versioning
 
