@@ -1,1 +1,1 @@
-A calm, offline RPG planner that turns your daily to-dos into steady progress.
+Offline RPG-Style task planner to organize goals and build daily habits.
