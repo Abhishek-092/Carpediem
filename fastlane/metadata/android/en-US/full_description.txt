@@ -1,0 +1,12 @@
+CarpeDiem is an open-source, 100% offline real-life RPG planner that turns everyday tasks into meaningful progress without clutter, guilt, or cloud accounts.
+
+Plan your day, week, month, quarter, and year with a clean quest board, smart auto-tagging, and an evolving RPG hero. Complete quests to earn XP and gold, unlock distinct equipment perks across 5 slots, build streaks protected by a forgiving Grace Buffer, and break big goals into step-by-step roadmaps.
+
+Key features:
+- 100% local-first and offline: No login wall, no cloud database, no trackers, and no INTERNET permission on Android.
+- Evolving RPG hero: Pick Knight, Wizard, or Ranger with 5 distinct evolution tiers.
+- Smart color-coded tags: Auto-assigned attribute tags (Academics, Fitness, Career, Creative, Social, Finance, Mindset) plus green Extra tags that carry into the next cycle with zero penalty.
+- Forgiving streaks and Welcome Back check-in: Returning after missed days feels calm instead of punishing.
+- Built-in focus timer (15 / 25 / 45 min), deadlines, and roadmaps.
+- System, Light, and Dark themes with native Android status-bar sync.
+- Instant JSON export/import backups from Settings.
