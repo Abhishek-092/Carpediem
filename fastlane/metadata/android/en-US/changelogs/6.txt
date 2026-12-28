@@ -1,9 +1,7 @@
 First official store release of CarpeDiem (v2.4.0)!
 
-- 100% offline and private: No accounts, no ads, no trackers, and no INTERNET permission.
-- Daily, Weekly, Monthly, Quarterly, and Yearly quests with vivid color-coded tags and penalty-free Extra quests.
-- Evolving RPG hero (Knight, Wizard, Ranger) with XP, gold, and equipment perks.
-- Forgiving streaks and Welcome Back check-in.
-- Built-in focus timer, deadlines, and long-term roadmaps.
-- System, Light, and Dark themes with synced Android status/navigation bars.
-- Local JSON export/import backups.
+- 100% offline and private: no accounts, ads, trackers, or internet permission.
+- Daily, weekly, monthly, and yearly quests with color-coded tags and Extra quests.
+- Evolving RPG hero with XP, gold, and gear perks.
+- Forgiving streaks, roadmaps, and built-in focus timer.
+- Light, dark, and system themes plus local JSON backups.
