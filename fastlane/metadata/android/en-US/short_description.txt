@@ -1,1 +1,1 @@
-A calm, offline RPG planner that turns your daily life into a game.
+A offline RPG-style planner that turns your daily life into a game.
