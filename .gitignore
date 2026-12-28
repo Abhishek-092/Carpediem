@@ -33,6 +33,7 @@ keystore.properties
 # Local tooling / caches
 .impeccable/
 graphify-out/cache/
+store-assets/
 
 # Logs & temporary files
 npm-debug.log*
