@@ -4,6 +4,7 @@
 [![Version](https://img.shields.io/badge/Release-v2.4.0-orange.svg)](https://github.com/Abhishek-092/Carpediem/releases)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-green.svg)](https://github.com/Abhishek-092/Carpediem/raw/main/public/CarpeDiem.apk)
 [![Offline First](https://img.shields.io/badge/Storage-Local--First%20%2F%20Offline-blue.svg)](#architecture--future-sync)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=000000)](https://buymeacoffee.com/astatyn)
 
 **Seize the day.** CarpeDiem is an open-source, **local-first** real-life RPG planner for daily, weekly, monthly, quarterly, and yearly quests. Turn everyday tasks and streaks into XP, gold, evolving gear, and steady momentum, with **no cloud database**, **no login wall**, and **full offline support** on both web and Android.
 
@@ -174,6 +175,7 @@ Found a bug or want to reach the developer?
 
 - **GitHub Issues:** [Report a bug](https://github.com/Abhishek-092/Carpediem/issues/new?template=bug_report.md) or [request a feature](https://github.com/Abhishek-092/Carpediem/issues/new?template=feature_request.md)
 - **Email:** [astatyncodes@gmail.com](mailto:astatyncodes@gmail.com)
+- **Support:** [Buy Me a Coffee](https://buymeacoffee.com/astatyn)
 - **In-app:** Open **Settings → Report a bug or contact developer**
 
 ## License
