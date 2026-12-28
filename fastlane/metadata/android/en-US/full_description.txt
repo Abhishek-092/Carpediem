@@ -1,12 +1,13 @@
-CarpeDiem is an open-source, 100% offline real-life RPG planner that turns everyday tasks into meaningful progress without clutter, guilt, or cloud accounts.
+CarpeDiem makes planning your day feel lighter and a little more fun. Instead of staring at a stressful checklist, you turn everyday tasks into simple quests, earn XP as you go, and watch your own hero grow alongside your habits.
 
-Plan your day, week, month, quarter, and year with a clean quest board, smart auto-tagging, and an evolving RPG hero. Complete quests to earn XP and gold, unlock distinct equipment perks across 5 slots, build streaks protected by a forgiving Grace Buffer, and break big goals into step-by-step roadmaps.
+It is built for real life: if you miss a day or two, you can pick right back up without starting over from scratch. Everything stays privately on your phone and works completely offline, with no sign-ups, ads, or distractions.
 
-Key features:
-- 100% local-first and offline: No login wall, no cloud database, no trackers, and no INTERNET permission on Android.
-- Evolving RPG hero: Pick Knight, Wizard, or Ranger with 5 distinct evolution tiers.
-- Smart color-coded tags: Auto-assigned attribute tags (Academics, Fitness, Career, Creative, Social, Finance, Mindset) plus green Extra tags that carry into the next cycle with zero penalty.
-- Forgiving streaks and Welcome Back check-in: Returning after missed days feels calm instead of punishing.
-- Built-in focus timer (15 / 25 / 45 min), deadlines, and roadmaps.
-- System, Light, and Dark themes with native Android status-bar sync.
-- Instant JSON export/import backups from Settings.
+What you can do with CarpeDiem:
+- Plan your day, week, month, or year in one simple place.
+- Turn tasks into quests and earn XP and gold as you finish them.
+- Build streaks that stay forgiving when life gets busy.
+- Create your own hero and unlock outfits and perks along the way.
+- Break big goals into smaller, manageable steps with roadmaps.
+- Use the built-in focus timer when you need quiet time to get things done.
+- Switch between light, dark, or your phone's theme anytime.
+- Keep your data private on your device, with easy backups whenever you want them.
