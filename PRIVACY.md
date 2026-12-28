@@ -2,7 +2,7 @@
 
 **Effective Date:** December 28, 2026  
 **Developer:** Abhishek (`abhishek-092`)  
-**Contact:** [astatyncodes@gmail.com](mailto:astatyncodes@gmail.com)
+**Contact:** [carpediemdev@duck.com](mailto:carpediemdev@duck.com)
 
 CarpeDiem is an open-source, **local-first**, **offline** real-life RPG planner. Your privacy is built directly into the app's architecture.
 
@@ -25,4 +25,4 @@ You can export your complete save as a JSON file, import a previous backup, or p
 CarpeDiem contains no ads, no third-party trackers, no analytics SDKs, and no cloud accounts.
 
 ## 6. Changes & Contact
-Because CarpeDiem is open source, any future change to this policy will be committed publicly in this repository. For questions, email [astatyncodes@gmail.com](mailto:astatyncodes@gmail.com) or open an issue at [github.com/Abhishek-092/Carpediem](https://github.com/Abhishek-092/Carpediem/issues).
+Because CarpeDiem is open source, any future change to this policy will be committed publicly in this repository. For questions, email [carpediemdev@duck.com](mailto:carpediemdev@duck.com) or open an issue at [github.com/Abhishek-092/Carpediem](https://github.com/Abhishek-092/Carpediem/issues).
