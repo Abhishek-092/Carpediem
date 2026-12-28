@@ -174,7 +174,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and ou
 Found a bug or want to reach the developer?
 
 - **GitHub Issues:** [Report a bug](https://github.com/Abhishek-092/Carpediem/issues/new?template=bug_report.md) or [request a feature](https://github.com/Abhishek-092/Carpediem/issues/new?template=feature_request.md)
-- **Email:** [astatyncodes@gmail.com](mailto:astatyncodes@gmail.com)
+- **Email:** [carpediemdev@duck.com](mailto:carpediemdev@duck.com)
 - **Support:** [Buy Me a Coffee](https://buymeacoffee.com/astatyn)
 - **In-app:** Open **Settings → Report a bug or contact developer**
 
