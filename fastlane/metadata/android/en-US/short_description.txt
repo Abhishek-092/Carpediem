@@ -1,1 +1,1 @@
-Offline real-life RPG planner for daily quests, streaks, roadmaps & XP rewards.
+A calm, offline RPG planner that turns your daily to-dos into steady progress.
